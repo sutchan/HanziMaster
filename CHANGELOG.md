@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## [5.3.3] - 清理构建自动写入的临时 tsconfig 路径
+
+### Fixed
+
+- 隔离生产构建时 Next.js 自动把 `tmp/next-ci-check5/types/**/*.ts` 与 `tmp/next-ci-check5/dev/types/**/*.ts` 写入 `tsconfig.json`；该临时产物目录已删除，现移除两条失效 include，避免后续类型检查引用不存在的临时路径。
+
 ## [5.3.2] - 修正体积门禁口径并复核任务台账
 
 ### Fixed

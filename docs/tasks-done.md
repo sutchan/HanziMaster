@@ -1,6 +1,6 @@
 # 已完成任务归档 · Tasks Done
 
-> 文档版本：v5.3.2（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.3（与项目版本同步，权威版本见 `package.json`）
 > 最近归档：**2026-11-29 — 体积门禁口径修复与 CI 失败定位（v5.3.2）**
 
 ## 2026-11-29 体积门禁口径修复批次 · v5.3.2
@@ -9,7 +9,7 @@
 
 | ID | 任务 | 分类 | 完成版本 | 实现要点 / 验收证据 |
 |----|------|------|---------|---------------------|
-| CI-02 | 修复体积门禁误用未压缩 JS 体积导致 CI 构建连锁失败 | CI/构建 | v5.3.2 | annotations 显示 quality 与 E2E 的 `Production build` 退出码 1，E2E 未产生 `playwright-report/`。本机隔离生产构建成功但旧门禁复现 `first load 792.2 KB > 400 KB`、`fonts 218.7 KB > 200 KB`，与 `docs/10-optimization-roadmap.md` 的 gzip 口径不一致。`scripts/check-bundle-size.mjs` 改为 JS gzip 传输体积、字体 woff2 原始体积，字体预算调整为 250 KB；复验 `first load 250.0 KB gzip < 400 KB`、`fonts 218.9 KB raw < 250 KB`、`total 414.9 KB gzip < 1500 KB`。CI 重跑仍由 OPT-09 跟踪。 |
+| CI-02 | 修复体积门禁误用未压缩 JS 体积导致 CI 构建连锁失败 | CI/构建 | v5.3.2 | annotations 显示 quality 与 E2E 的 `Production build` 退出码 1，E2E 未产生 `playwright-report/`。本机隔离生产构建成功但旧门禁复现 `first load 792.2 KB > 400 KB`、`fonts 218.7 KB > 200 KB`，与 `docs/10-optimization-roadmap.md` 的 gzip 口径不一致。`scripts/check-bundle-size.mjs` 改为 JS gzip 传输体积、字体 woff2 原始体积，字体预算调整为 250 KB；复验 `first load 250.0 KB gzip < 400 KB`、`fonts 218.9 KB raw < 250 KB`、`total 414.9 KB gzip < 1500 KB`。构建自动写入的 `tmp/next-ci-check5` tsconfig include 在 v5.3.3 清理。CI 重跑仍由 OPT-09 跟踪。 |
 
 > **本批次门禁**：`tsc` 0 error、ESLint 0 error / 0 warning、`check:lines all <= 200`、`check:root root clean`、`csp consistent`、`deploy env ok`、`i18n lint OK`、`version display in sync`、OpenAPI valid、文档链接 0 断链、隔离生产构建 13 路由成功。覆盖率 job 同一 run 仅见 `Run with coverage` 退出码 1，匿名页面不展示日志正文；本机 Node 24/26 的 Windows fork worker 超时不能作为 CI 结论，故未伪造完成，留待 OPT-09 的新 CI run 复核。
 
