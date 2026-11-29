@@ -1,7 +1,7 @@
 {
-  "name": "HanziMaster 汉字大师 v5.3.4",
-  "version": "5.3.4",
-  "description": "v5.3.4: 全面同步项目文档与发布层版本——核对入口、架构、开发、测试、部署、API、原型与协作文档，修正技术栈版本、文件数量、API 状态码和 CI 门禁说明，统一版本戳与任务台账。",
+  "name": "HanziMaster 汉字大师 v5.3.5",
+  "version": "5.3.5",
+  "description": "v5.3.5: 修正本机 Vitest 验证口径——定位 Git Bash 小写盘符导致 Vitest 5 模块重复加载，改用 PowerShell 以锁定版本实跑 62 文件 / 298 用例全绿，并同步任务台账。",
   "keywords": [
     "Chinese characters",
     "Hanzi",

@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## [5.3.5] - 修正本机 Vitest 验证口径
+
+### Fixed
+
+- 定位本机 Vitest 5.1.1 收集阶段 `TypeError: Cannot read properties of undefined (reading 'config')` 的根因：Git Bash 工作目录盘符为小写 `e:`，Vite/Vitest 规范化为大写 `E:`，造成 Vitest 模块重复加载、runner 状态丢失。改用 PowerShell 直跑后，项目锁定版本实跑 62 文件 / 298 用例全绿；未修改测试断言或测试配置。
+
+### Docs
+
+- `docs/tasks.md` 更新质量基线与本机工具链说明；CI coverage job 仍以新 run 为最终依据。
+
 ## [5.3.4] - 全面同步文档与发布层版本
 
 ### Changed
