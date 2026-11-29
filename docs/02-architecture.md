@@ -1,6 +1,6 @@
 # 技术架构
 
-> 文档版本：v5.3.0（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
 本文描述**当前代码的实际架构**。组件 API 见 [04-api-reference.md](04-api-reference.md)，设计系统见 [07-design-prototype.md](07-design-prototype.md)，编码约束见 [coding-standards.md](coding-standards.md)。
 
@@ -12,7 +12,8 @@
 │   layout.tsx（Server Component：字体、Metadata、Providers） │
 │   proxy.ts（Next 16 中间件：URL 级 i18n 前缀协商 / 请求头）  │
 │   page.tsx / learn/page.tsx / practice/page.tsx           │
-│   （三者均为 'use client'，依赖 i18n Context 与浏览器 API） │
+│   （三者为 Server 外壳；交互内核在 components/pages/      │
+│    home-page / learn-page / practice-page，'use client'）  │
 │   error.tsx / loading.tsx / not-found.tsx                 │
 ├──────────────────────────────────────────────────────────┤
 │ 状态层  React Context                                     │
@@ -35,15 +36,15 @@
 └──────────────────────────────────────────────────────────┘
 ```
 
-> 历史版本本文的架构图把首页标为 Server Component，与代码不符。当前三个页面都是 Client Component；根布局保持 Server Component。规范不要求强行改造为 RSC，但新增纯静态区块应优先留在服务端边界。
+> 当前三个页面**路由根**是 Server Component（只做外壳与组件组合），交互逻辑位于 `src/components/pages/*-page.tsx` 的 Client Component（`'use client'`，依赖 i18n Context 与浏览器 API）；根布局也保持 Server Component。历史版本「三个页面都是 Client Component」的表述已过时。新增纯静态区块应优先留在服务端边界。
 
 ## 2. 路由与页面
 
 | 路由 | 文件 | 边界 | 职责 |
 |------|------|------|------|
-| `/` | `src/app/page.tsx` | Client | Hero、功能特性、永字八法演示 |
-| `/learn` | `src/app/learn/page.tsx` | Client | 字符网格、详情、发音、笔顺、测验、键盘切换 |
-| `/practice` | `src/app/practice/page.tsx` | Client | 书写练习、拼音测验、真实进度统计 |
+| `/` | `src/app/page.tsx` → `components/pages/home-page.tsx` | Server 外壳 → Client 内核 | Hero、功能特性、永字八法演示 |
+| `/learn` | `src/app/learn/page.tsx` → `components/pages/learn-page.tsx` | Server 外壳 → Client 内核 | 字符网格、详情、发音、笔顺、测验、键盘切换 |
+| `/practice` | `src/app/practice/page.tsx` → `components/pages/practice-page.tsx` | Server 外壳 → Client 内核 | 书写练习、拼音测验、真实进度统计 |
 | `/privacy` · `/terms` | `src/app/privacy/page.tsx` / `terms/page.tsx` | Server | 法律条款静态页（文案在 `src/content/`） |
 | `/api/health` | `src/app/api/health/route.ts` | Server | 健康检查，返回版本与 build 编号 |
 | `/api/progress` | `src/app/api/progress/route.ts` | Server | 可选云端进度同步（`POST { code, backup? }`，Vercel Blob 私有 store；未配置凭证时 503 降级） |
@@ -52,7 +53,7 @@
 | 路由态 | `error.tsx` / `loading.tsx` / `not-found.tsx` / `global-error.tsx`（含 `learn/`、`practice/` 级 error） | Client | 错误边界、加载、404 |
 | 根布局 | `layout.tsx` | Server | 字体、Metadata、Provider 组合、GA、`LayoutClient` |
 
-`src/app/styles/` 存放从 `globals.css` 拆出的 `utilities.css`、`keyframes.css` 与 `rtl.css`（RTL 布局规则），保证单文件 ≤ 200 行。
+`src/app/styles/` 存放从 `globals.css` 拆出的 `utilities.css`（动画工具类）、`keyframes.css`、`rtl.css`（RTL 布局规则）、`theme-colors.css`（扩展色阶）与 `reduced-motion.css`，保证单文件 ≤ 200 行。
 
 ## 3. 模块职责
 
@@ -95,13 +96,13 @@
 
 - CSP 与 `X-Content-Type-Options` / `X-Frame-Options` / `Referrer-Policy` / `Permissions-Policy` / `Cross-Origin-Opener-Policy` 由 `next.config.mjs` 的 `headers()` 对 `/:path*` 统一注入；生产 CSP 放行 Google Fonts 与 Analytics 域名，`script-src` 因 App Router 内联脚本需要 `'unsafe-inline'`。已废弃的 `X-XSS-Protection` **不再发送**。
 - **中间件**：`src/proxy.ts` 是 Next.js 16 的中间件约定文件（`middleware.ts` 已弃用），负责 `/{locale}/` URL 前缀协商、rewrite 到既有页面，并注入 `x-hanzi-locale` / `x-hanzi-path` 请求头供 RSC 首屏读取；`Accept-Language` 采用精确匹配优先于主干匹配的策略。历史版本本文曾写「无 proxy.ts」，已纠正。
-- `next/font/google` 是唯一联网构建依赖；离线构建失败属环境限制。
+- `next/font/google` 是唯一联网构建依赖，仅加载 Space Grotesk / Playfair Display / JetBrains Mono 三款拉丁字体；`--font-serif` 由 `globals.css:16` 的系统中文衬线栈提供，不走 next/font。离线构建失败属环境限制。
 - `components.json` 记录 shadcn 配置（style `radix-nova`、`rsc: true`、别名 `@/components` 等）。
 - 设计令牌单一来源：`globals.css @theme`（语义 token）+ `styles/theme-colors.css`（扩展色阶/阴影）+ `styles/utilities.css`（动画工具类），见 [coding-standards.md](coding-standards.md) §8。
 
 ## 7. 测试与质量
 
-Vitest + jsdom，测试就近放在各模块 `__tests__/`，当前 **62 个单测文件**（298 用例，以实测为准）；`i18n.test.ts` 校验 11 语言叶子键一致。Playwright 与 `@axe-core/playwright` 已接入 `playwright.config.ts`、`e2e/` 与 `test:e2e` 脚本（OPT-09 配置完成，CI 实跑待验证）；覆盖率阈值门禁已配置（`@vitest/coverage-v8`，80/70/80/80）。质量门禁（类型检查 / lint / 单测 / 行数 / 审计 / 构建 / 体积 / i18n / 版本展示位）见 [coding-standards.md](coding-standards.md) §11，测试细节见 [06-testing.md](06-testing.md)；CI 工作流见 [05-deployment.md](05-deployment.md) §6。
+Vitest `5.1.1` + jsdom，测试就近放在各模块 `__tests__/`，当前 `src/` 下 **62 个单测文件**（用例数以 `pnpm test` 实测输出为准，不写死数字）；`i18n.test.ts` 校验 11 语言叶子键一致。Playwright `1.65.1` 与 `@axe-core/playwright` 已接入 `playwright.config.ts`、`e2e/` 与 `test:e2e` 脚本，当前 E2E 仅 `e2e/a11y.spec.ts`；覆盖率阈值门禁已配置（`@vitest/coverage-v8 5.1.1`，80/70/80/80）。E2E、OpenAPI lint 与文档链接门禁均已在 CI 的 `quality` / `e2e` job 中生效（[ci.yml](../.github/workflows/ci.yml)）。质量门禁（类型检查 / lint / 单测 / 行数 / 审计 / 构建 / 体积 / i18n / 版本展示位）见 [coding-standards.md](coding-standards.md) §11，测试细节见 [06-testing.md](06-testing.md)；CI 工作流见 [05-deployment.md](05-deployment.md) §6。
 
 ## 8. 技术选型理由
 
@@ -129,7 +130,7 @@ flowchart LR
 
 运行时边界：
 
-- **边缘/服务端**：`src/proxy.ts`（纯 `@/lib/site` 常量，无 `node:` 依赖）与 `/api/progress`（同步码校验、限流、Blob 读写）；二者构成唯一服务端逻辑。
+- **边缘/服务端**：`src/proxy.ts`（纯 `@/lib/site` 常量，无 `node:` 依赖）与 `/api/progress`（同步码校验、限流、Blob 读写）是主要服务端业务逻辑；另有 `/api/health` 健康检查与 `llms.txt` 静态事实摘要 Route Handler。
 - **客户端**：Theme → Locale → Tooltip → LayoutClient → Toast 五层 Provider；状态以 React Context + localStorage 为主（拆分建议见 [10-optimization-roadmap.md](10-optimization-roadmap.md) OPT-06/08）。
 - **静态资源**：字体经 `next/font/google` 在构建期下载；PWA `public/sw.js` + `offline.html` 提供离线兜底。
 - **外部依赖**：仅 Google Fonts（构建期）、可选 GA4 / Sentry / Vercel Blob；无 AI 后端、无数据库、无用户账户体系。

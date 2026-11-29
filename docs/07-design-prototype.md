@@ -1,6 +1,6 @@
 # 设计规范与原型
 
-> 文档版本：v5.2.51（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
 本文是设计系统的权威说明。编码层面的 token 使用约束见 [coding-standards.md](coding-standards.md) §8；原型交付侧细化规范见 `prototype/DESIGN_SPEC.md`。文中组件清单以 `src/components/` 实际文件为准。
 
@@ -64,11 +64,11 @@
 |-------|------|------|
 | `--font-display` | Playfair Display | 展示标题（英文） |
 | `--font-heading` | Playfair Display | 组件标题（等同 display） |
-| `--font-serif` | Noto Serif SC | 汉字展示 |
+| `--font-serif` | 系统中文衬线栈（`Songti SC` / `STSong` / `Noto Serif CJK SC` / `Source Han Serif SC` / `SimSun` / `Georgia`，见 `src/app/globals.css:16`） | 汉字展示；**不是由 next/font 加载的 Noto Serif SC** |
 | `--font-sans` | Space Grotesk | 界面文本（正文） |
 | `--font-mono` | JetBrains Mono | 代码字体 |
 
-工具类：`.display-font`、`.serif-font`
+`src/app/layout.tsx` 只通过 `next/font/google` 加载 Space_Grotesk / Playfair_Display / JetBrains_Mono 三款拉丁字体（Playfair 与 JetBrains 不预载）；中文衬线由 `globals.css:16` 的系统栈提供，避免 latin 子集占用 `--font-serif`。工具类：`.display-font`、`.serif-font`。
 
 ### 2.3 间距系统
 
@@ -268,15 +268,18 @@
 
 ## 7. 原型文件
 
-`prototype/` 下 6 个 HTML 页面骨架，均为结构标记 + 语义化 id；样式与脚本按职责外置：
+`prototype/` 下共 11 个 HTML 页面骨架，均为结构标记 + 语义化 id；资源按职责外置为 12 个 CSS、13 个 JS，另有 5 篇 Markdown 说明/归档文档：
 
 | 文件 | 用途 |
 |------|------|
 | `prototype.html` | **唯一权威高保真原型**：响应式、主题/语言切换、汉字选择、Toast、移动抽屉、测验、Canvas 书写 |
 | `wireframes.html` | 线框规范、组件状态可视化（§3.5）与断点指示器 |
+| `index.html` | 原型入口索引 |
 | `learn.html` / `practice.html` / `progress.html` / `character-detail.html` | 分页面骨架 |
+| `components.html` / `design-system.html` | 组件与设计 token 展示页 |
+| `privacy.html` / `terms.html` | 法律页面原型 |
 
-- `prototype/styles/*.css`（11 个）与 `prototype/scripts/*.js`（11 个）单文件均 ≤ 200 行。
+- `prototype/styles/*.css`（12 个）与 `prototype/scripts/*.js`（13 个）单文件均 ≤ 200 行。
 - `prototype-fragments.js` / `wireframes-fragments.js` 承载外置静态标记片段，通过 `innerHTML` 注入占位容器，**必须最先加载**。
 - 原型 id 全量 kebab-case 语义命名；ARIA 引用、锚点与选择器零悬空；书写弹窗 `aria-labelledby` 指向 sr-only 标题 `writing-title`。
 - 原型 I18N 的 AI 生成式能力声明已下架，对齐生产真实能力（笔顺反馈 / 互动学习）；字典键 `feat.ai.*` 已改为 `feat.feedback.*`。

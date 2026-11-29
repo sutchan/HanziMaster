@@ -1,6 +1,6 @@
 ﻿# 对齐检查清单
 
-> 文档版本：v5.2.57（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 > 基线日期：2026-11-07
 
 本文记录**当前**规范文档、原型与代码实现的对齐状态。它是状态报告，**不是任务清单**：所有待办只在 [tasks.md](tasks.md) 维护。历史版本本文曾包含「113 项 100% 对齐」的快照与 24 个 UI 组件的统计，与代码不符，已整体替换；历史叙述保留在 `CHANGELOG.md` 中，不回改。
@@ -12,11 +12,11 @@
 | 领域 | 权威文档 | 代码实现 | 状态 |
 |------|---------|---------|------|
 | 项目定位 / 技术栈 | `01-overview.md` | `package.json` / `src/` | 已对齐（依赖表含 Radix 按需子包与 Sentry） |
-| 架构分层 | `02-architecture.md` | `src/app/` + `src/components/` + `src/lib/` | 已对齐（3 页面均为 Client Component，根布局 Server；法律页与 `/api/health` 为 Server） |
-| 环境与命令 | `03-development.md` | `package.json` scripts / `scripts/`（9 个） | 已对齐（命令表与 scripts 一一对应） |
+| 架构分层 | `02-architecture.md` | `src/app/` + `src/components/` + `src/lib/` | 已对齐（3 个页面根与根布局为 Server，交互内核为 Client Component；法律页与 API 路由为 Server） |
+| 环境与命令 | `03-development.md` | `package.json` scripts / `scripts/`（18 个 `.mjs`） | 已对齐（命令表与 scripts 一一对应） |
 | 组件 API | `04-api-reference.md` | `src/components/` / `src/lib/` | 已对齐（签名按源码重写，含 `/api/health` 与 `/api/progress`） |
 | 部署 | `05-deployment.md` | `vercel.json` / `edgeone.json` / `next.config.mjs` / workflows | 已对齐（CI 工作流一览 + 自动发布规则；`release.yml` 已启用） |
-| 测试 | `06-testing.md` | `vitest.config.ts` / `vitest.setup.ts` / `playwright.config.ts` / 36 个单测 + 2 个 e2e | 已对齐（覆盖率阈值 80/70/80/80 已生效） |
+| 测试 | `06-testing.md` | `vitest.config.ts` / `vitest.setup.ts` / `playwright.config.ts` / `src/` 62 个单测文件 + `e2e/a11y.spec.ts` | 已对齐（覆盖率阈值 80/70/80/80 生效，E2E / OpenAPI / 文档链接门禁已在 CI 生效） |
 | 编码规范 | `coding-standards.md` | `tsconfig.json` / `eslint.config.js` / `.prettierrc.json` | 已对齐（单一权威） |
 | 提交规范 | `commit-template.md` | `CONTRIBUTING*` / `.trae/rules/` / PR 模板 | 已对齐（10 类 type 与版本标注） |
 | Git 流程 | `git-workflow.md` | `.github/PULL_REQUEST_TEMPLATE.md` | 已对齐（新增分支与审查流程） |

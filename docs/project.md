@@ -6,18 +6,18 @@ This file is the English project context consumed by AI tooling. It is a **summa
 
 ## Purpose
 
-HanziMaster (汉字大师) is a local-first web app centered on **practicing Chinese character writing**: stroke-order demonstrations, Tian-zi-ge Canvas handwriting practice, pinyin quizzes and progress tracking, backed by a 12-character library. It has 11 languages, dark/light/system themes and a responsive interface. No accounts, no backend API, no cloud sync, no AI service.
+HanziMaster (汉字大师) is a local-first web app centered on **practicing Chinese character writing**: stroke-order demonstrations, Tian-zi-ge Canvas handwriting practice, pinyin quizzes and progress tracking, backed by a 12-character library. It has 11 languages, dark/light/system themes and a responsive interface. No accounts, no AI service. Progress defaults to browser localStorage; optional opt-in cloud backups use a sync code and a private Vercel Blob store (`/api/progress`, POST only; 503 when Blob credentials are absent, with local-only fallback).
 
 ## Tech Stack
 
-- **Framework**: Next.js `16.4.4` (App Router) + React `^19.1.0` + TypeScript `^5.7.3` (strict, `noEmit`).
-- **Styling**: Tailwind CSS `^4.0.12` + `@tailwindcss/postcss ^4.2.11`; design tokens have a **single source**: `src/app/globals.css` `@theme` (semantic `--color-*` tokens) + `src/app/styles/theme-colors.css` `@theme` (ink/vermilion/indigo scales, status scales, shadows).
-- **Fonts**: `next/font/google` — Space Grotesk (`--font-sans`), Playfair Display (`--font-display` / `--font-heading`), Noto Serif SC (`--font-serif`), JetBrains Mono (`--font-mono`).
-- **Primitives**: shadcn/ui `radix-nova` preset (`components.json`); `src/components/ui/` currently contains only `button`, `badge`, `dialog`, `tooltip`.
+- **Framework**: Next.js `16.4.6` (App Router) + React / React DOM `19.3.1` + TypeScript `6.0.3` (strict, `noEmit`).
+- **Styling**: Tailwind CSS `4.3.4` + `@tailwindcss/postcss 4.3.4`; design tokens have a **single source, organized in layers**: `src/app/globals.css` `@theme` (semantic `--color-*` tokens, `--font-*`, radii) + `src/app/styles/theme-colors.css` `@theme` (ink/vermilion/indigo scales, status scales, shadows) + `styles/utilities.css` (animation utilities). There is no second token source (`tailwind.config.ts` was removed).
+- **Fonts**: `next/font/google` loads only Space Grotesk (`--font-sans`), Playfair Display (`--font-display` / `--font-heading`) and JetBrains Mono (`--font-mono`); `--font-serif` is the **system Chinese serif stack** declared at `src/app/globals.css:16`, not Noto Serif SC via next/font.
+- **Primitives**: shadcn `4.23.0` with the `radix-nova` preset (`components.json`); `src/components/ui/` currently contains only `button`, `badge`, `dialog`, `tooltip`; icons from lucide-react `1.76.0`.
 - **i18n**: custom `LocaleProvider` context, 11 language packs in `src/lib/i18n/translations/`, `t()` constrained by the `TranslationKey` dotted union, `{{name}}` interpolation via `src/lib/i18n/translate.ts`.
 - **State**: React Context (`ThemeProvider`, `LocaleProvider`) + `useProgress`; persistence through `src/lib/storage.ts` over `window.localStorage` (versioned + schema-validated).
-- **Testing**: Vitest `^3.2.4` + jsdom `^30.1.3` + `@testing-library/react ^16.3.3` + `@vitest/coverage-v8` (thresholds 80/70/80/80, logic-layer scope); 24 unit test files plus Playwright E2E (`e2e/`, `@axe-core/playwright`). Case counts: see [06-testing.md](06-testing.md).
-- **Tooling**: pnpm `11.24.0` (enforced by `preinstall` + `.npmrc`), Node `24.11.0` (exact pin), ESLint 9 flat config, `prettier ^3.9.10` installed (`pnpm format` works).
+- **Testing**: Vitest `5.1.1` + jsdom `30.1.3` + `@testing-library/react 16.3.3` + `@vitest/coverage-v8 5.1.1` (thresholds 80/70/80/80, logic-layer scope); 62 unit test files in `src/`, case counts come from `pnpm test` output. Playwright `@playwright/test 1.65.1` E2E: only `e2e/a11y.spec.ts` (`@axe-core/playwright`), covered by the CI e2e job. See [06-testing.md](06-testing.md).
+- **Tooling**: pnpm `11.24.0` (enforced by `preinstall` + `.npmrc`), Node `24.11.0` (exact pin), ESLint `10.15.0` flat config, Prettier `3.10.1` (`pnpm format` works), Redocly CLI `2.84.0` (`pnpm openapi:lint`), 18 `.mjs` scripts under `scripts/`.
 - **Deployment**: Vercel (`vercel.json`) / Tencent Cloud EdgeOne Pages (`edgeone.json`).
 
 ## Project Conventions
@@ -27,14 +27,14 @@ HanziMaster (汉字大师) is a local-first web app centered on **practicing Chi
 - Source files ≤ 200 lines; split by responsibility. Applies to code only — never split `.md` documents.
 - First line of each source file: `// <repo-relative-path> vX.Y.Z`, updated **only for changed files**.
 - kebab-case file names, PascalCase components/types (no `I` prefix), camelCase functions, UPPER_SNAKE_CASE constants, `use*` hooks, semantic kebab-case DOM ids.
-- `'use client'` for interactive components; currently `layout.tsx` is a Server Component and all three pages (`/`, `/learn`, `/practice`) are Client Components.
+- `'use client'` for interactive components; `layout.tsx` and all three page roots (`src/app/page.tsx`, `src/app/learn/page.tsx`, `src/app/practice/page.tsx`) are Server Components, while their interactive kernels (`src/components/pages/{home,learn,practice}-page.tsx`) are Client Components.
 - All user-visible text goes through `t()`; new keys must be added to all 11 language packs.
 - No `any`, no `console.log`/`debugger`, no hardcoded colors, no `rounded-[Npx]`, no `transition-all`.
 - See [coding-standards.md](coding-standards.md) for the full rules and the quality gates.
 
 ### Directory Layout
 
-`src/app/` (routes + global styles, incl. `privacy/` / `terms/` pages, `api/health/route.ts`, `manifest.ts` / `robots.ts` / `sitemap.ts`), `src/components/` (`ui/`, `learn/`, `practice/`, `state/`, shared), `src/hooks/`, `src/lib/` (`i18n/` + `extensions/`, data, utils, `version.ts`, `__tests__/`), `src/content/` (legal copy), `e2e/` (Playwright), `prototype/` (6 HTML skeletons + `styles/` + `scripts/`), `scripts/` (7 tool scripts), `docs/`, `reports/` (ignored), `.github/workflows/` (`ci.yml` / `deploy.yml`). Full tree: [01-overview.md](01-overview.md) §6.
+`src/app/` (routes + global styles, incl. `privacy/` / `terms/` pages, `api/health/route.ts`, `api/progress/route.ts`, `manifest.ts` / `robots.ts` / `sitemap.ts`, `llms.txt/route.ts`), `src/components/` (`ui/`, `learn/`, `practice/`, `state/`, `pages/` client kernels, shared), `src/hooks/`, `src/lib/` (`i18n/translations/` + `extensions/`, data, utils, `version.ts`, `__tests__/`), `src/content/` (legal copy), `e2e/` (Playwright: only `a11y.spec.ts`), `prototype/` (11 HTML / 12 CSS / 13 JS / 5 md), `scripts/` (18 tool scripts), `docs/` (23 md + `openapi.yaml`, entry `docs/index.md`), `reports/` (ignored), `.github/workflows/` (`ci.yml` with quality / coverage / e2e jobs, `deploy.yml`, `release.yml`). Full tree: [01-overview.md](01-overview.md) §6.
 
 ### Versioning
 
@@ -59,12 +59,12 @@ HanziMaster (汉字大师) is a local-first web app centered on **practicing Chi
 
 ## Important Constraints
 
-- Core pages need no environment variables at runtime; optional variables (`NEXT_PUBLIC_SITE_URL`, GA, Sentry, `BLOB_HANZI_READ_WRITE_TOKEN` + `BLOB_HANZI_STORE_ID` for optional cloud sync, `ANALYZE`, `MAX_BUNDLE_KB`, `NEXT_DIST_DIR`) are documented in `.env.example` and [01-overview.md](01-overview.md) §7. The app-scoped Blob names take precedence over the SDK defaults (`BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID`), which remain supported. Google Fonts is the only network dependency at build time; offline `next build` may fail on font download (environment limitation, not a code defect).
+- Core pages need no environment variables at runtime, but **production builds require `NEXT_PUBLIC_SITE_URL`** (an explicitly invalid value fails the build closed; `scripts/prepare-site-url.mjs` writes a documented fallback when absent). Optional variables (GA, Sentry, `BLOB_HANZI_READ_WRITE_TOKEN` + `BLOB_HANZI_STORE_ID` for opt-in cloud sync, `ANALYZE`, `MAX_BUNDLE_KB`, `NEXT_DIST_DIR`) are documented in `.env.example` and [01-overview.md](01-overview.md) §7. The app-scoped Blob names take precedence over SDK defaults (`BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID`), which remain supported; without credentials `/api/progress` returns 503 and the app stays local-only. EdgeOne's `installCommand` is `npm install -g pnpm@11.24.0 && pnpm install` (platform-internal npm usage only). `next/font/google` (three Latin fonts) is the only network dependency at build time; the Chinese serif uses a system stack; offline `next build` may fail on font download (environment limitation, not a code defect).
 - CSP and all security headers are injected centrally by `next.config.mjs` `headers()` for `/:path*`. `src/proxy.ts` is the Next.js 16 middleware (the old `middleware.ts` is deprecated): it negotiates the `/{locale}/` URL prefix, rewrites to the page, and injects `x-hanzi-locale` / `x-hanzi-path` headers. Do not remove it.
-- CI lives in `.github/workflows/` (`ci.yml`: quality / coverage / e2e jobs; `deploy.yml`: Vercel; `release.yml`: auto GitHub Releases). Coverage runs via `pnpm test:run --coverage` with thresholds in `vitest.config.ts`; see [git-workflow.md](git-workflow.md) §6.1.
+- CI lives in `.github/workflows/` (`ci.yml`: quality / coverage / e2e jobs; `deploy.yml`: Vercel; `release.yml`: auto GitHub Releases). The E2E (`pnpm test:e2e`), OpenAPI (`pnpm openapi:lint`) and documentation-link (`pnpm docs:links`) gates are active in CI. Coverage runs via `pnpm test:run --coverage` with thresholds in `vitest.config.ts`; see [git-workflow.md](git-workflow.md) §6.1.
 - Historical `openspec/` paths inside `CHANGELOG.md` and archived documents are historical records — do not bulk-replace them.
 
 ## External Dependencies
 
-- No third-party runtime API. Google Fonts (`next/font/google`) and Google Analytics domains are allowlisted in CSP.
+- No third-party runtime API for core learning; the optional cloud backup uses Vercel Blob. Google Fonts (`next/font/google`) and Google Analytics domains are allowlisted in CSP.
 - Deployment platforms: Vercel, Tencent Cloud EdgeOne Pages.
