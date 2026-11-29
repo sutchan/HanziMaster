@@ -1,9 +1,9 @@
 openapi: 3.1.0
-# docs/openapi.yaml v5.3.4
+# docs/openapi.yaml v5.3.5
 # HanziMaster HTTP API 的机器可读规范（唯一权威源；04-api-reference.md §10 为文字镜像）
 info:
   title: HanziMaster HTTP API
-  version: 5.3.4
+  version: 5.3.5
   summary: 汉字学习应用的部署探针、可选云端进度同步与 GEO 事实摘要端点
   description: |
     本 API 只有 3 个公开 HTTP 端点，均无用户账户体系。
@@ -14,7 +14,7 @@ info:
     - 版本与错误码：`message` 为面向开发者的英文固定文案；客户端应依据 `error` 字段分支，
       不要解析 `message`。错误码定义见 `components/schemas/ErrorCode`。
     - 缓存：`/api/*` 返回 `Cache-Control: no-store`；`/llms.txt` 为 `force-static` Route Handler，返回 `Cache-Control: public, max-age=0, s-maxage=3600`。
-    - 版本：`info.version` 是本规范版本（5.3.4）；`GET /api/health` 的 `version` 是构建期注入的应用版本，权威源为 `package.json`（当前 5.3.4）。
+    - 版本：`info.version` 是本规范版本（5.3.5）；`GET /api/health` 的 `version` 是构建期注入的应用版本，权威源为 `package.json`（当前 5.3.5）。
     - 限流：`/api/progress` 为每同步码 30 次/分钟（进程内尽力而为实现，多实例下为 N 倍）。
   license:
     name: MIT
@@ -54,7 +54,7 @@ paths:
                 healthy:
                   value:
                     status: ok
-                    version: 5.3.4
+                    version: 5.3.5
                     build: '2611231000'
                     timestamp: '2026-11-23T02:00:00.000Z'
 

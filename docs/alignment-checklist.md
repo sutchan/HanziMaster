@@ -1,6 +1,6 @@
 ﻿# 对齐检查清单
 
-> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.5（与项目版本同步，权威版本见 `package.json`）
 > 基线日期：2026-11-07
 
 本文记录**当前**规范文档、原型与代码实现的对齐状态。它是状态报告，**不是任务清单**：所有待办只在 [tasks.md](tasks.md) 维护。历史版本本文曾包含「113 项 100% 对齐」的快照与 24 个 UI 组件的统计，与代码不符，已整体替换；历史叙述保留在 `CHANGELOG.md` 中，不回改。
@@ -77,7 +77,7 @@
 ## 7. 文档体系
 
 - `docs/` 共 **23 篇 Markdown + `openapi.yaml`**（`i18n-review.md` 已纳入 [index.md](index.md) §2 矩阵）；§2 规定「一类规则只在一个文档定义」。
-- 文档版本戳格式见 [index.md](index.md) §5；本轮修订与项目版本同步标注 `v5.3.4`，权威源为 `package.json`。**只更新本次改动的文档**，未改动文档保留旧戳合法。
+- 文档版本戳格式见 [index.md](index.md) §5；本轮修订与项目版本同步标注 `v5.3.5`，权威源为 `package.json`。**只更新本次改动的文档**，未改动文档保留旧戳合法。
 - 术语、格式与 `npm` 字样豁免规则见 [index.md](index.md) §4 / §6。
 - 归档文档 `prototype/UI_UX_REVIEW.md`、`prototype/OPTIMIZATION_SUMMARY.md`、`prototype/PROJECT_STRUCTURE.md` 与 `CHANGELOG.md` 历史条目按「历史记录不篡改」保留原文，不作为当前状态依据。
 
@@ -92,10 +92,10 @@
 
 | 位置 | 值 / 机制 |
 |------|----------|
-| `package.json` `version` | `5.3.4`（唯一权威源；本轮文档修订同步升级） |
-| `metadata.json` | `name` 内版本与 `version` 同步（当前 5.3.4） |
-| `README.md` / `README_EN.md` | 标题与页脚为产品版本，继续与 `package.json` 同步（5.3.4） |
-| `CHANGELOG.md` | 新增 `5.3.4` 小节；历史条目不篡改 |
+| `package.json` `version` | `5.3.5`（唯一权威源；本轮文档修订同步升级） |
+| `metadata.json` | `name` 内版本与 `version` 同步（当前 5.3.5） |
+| `README.md` / `README_EN.md` | 标题与页脚为产品版本，继续与 `package.json` 同步（5.3.5） |
+| `CHANGELOG.md` | 新增 `5.3.5` 小节；历史条目不篡改 |
 | `src/lib/version.ts` / `next.config.mjs` | 不硬编码版本号，读注入值 |
 | 11 语言 `footer.copyright` | `{{versionLabel}}` 插值，无需改动 |
 | 页脚展示 | `#footer-version` 显示 `vX.Y.Z · build yymmddhhmm`（10 位 build 编号）；`#drawer-version` 显示版本号 |
