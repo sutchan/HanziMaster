@@ -1,13 +1,13 @@
 ﻿# 项目概述
 
-> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 ## 1. 基本信息
 
 | 项目属性 | 值 |
 |---------|-----|
 | 项目名称 | HanziMaster 汉字大师 |
-| 当前版本 | v5.3.3（权威源 `package.json` 的 `version`；本轮文档修订标注 v5.3.4） |
+| 当前版本 | v5.3.4（权威源 `package.json` 的 `version`） |
 | 项目类型 | 汉字书写练习 Web 应用（纯前端，本地优先） |
 | 主要语言 | TypeScript（strict） |
 | 应用框架 | Next.js 16 App Router + React 19 |

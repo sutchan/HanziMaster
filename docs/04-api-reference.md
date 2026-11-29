@@ -1,6 +1,6 @@
 # API 参考
 
-> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文列出应用内部**公开模块与组件的真实签名**。类型与导出以源码为准；本文只做稳定契约说明，不逐字复制实现。设计 token 完整色板见 [07-design-prototype.md](07-design-prototype.md)，编码用法见 [coding-standards.md](coding-standards.md)。
 
@@ -207,7 +207,7 @@ export function Example() {
 
 ```bash
 curl -s https://example.com/api/health
-# {"status":"ok","version":"5.3.3","build":"2611231000","timestamp":"..."}
+# {"status":"ok","version":"5.3.4","build":"2611231000","timestamp":"..."}
 
 # 读取：POST + 仅 code（不要使用 GET ?code=）
 curl -s -X POST https://example.com/api/progress \
@@ -223,7 +223,7 @@ curl -s -X POST https://example.com/api/progress \
 # {"ok":true}；空进度被拒绝 400 empty_progress；写入失败 502 write_failed
 ```
 
-> 示例中的 `version` 是构建期注入值，以 `package.json`（当前 5.3.3）为准；本轮文档版本 v5.3.4 仅作文档标注。
+> 示例中的 `version` 是构建期注入值，以 `package.json`（当前 5.3.4）为准；文档版本戳与之同步。
 
 > 缓存口径：`/api/*` 返回 `Cache-Control: no-store`；`/llms.txt` 为静态 Route Handler，返回 `Cache-Control: public, max-age=0, s-maxage=3600`。同步码即凭证，不要写入日志、URL 或仓库。
 

@@ -1,6 +1,6 @@
 # 任务清单 · Task Backlog
 
-> 文档版本：v5.3.3（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 > 最后更新：**2026-11-29 20:24（UTC+8）— 体积门禁口径修复、CI 三 job 失败定位、台账复核与 tsconfig 清理**
 > 本文件是**未完成任务 / 当前进度的单一来源**；已完成任务一律归档至 [tasks-done.md](tasks-done.md)，实现要点见 [CHANGELOG.md](../CHANGELOG.md)。
 
@@ -34,7 +34,7 @@
 - **生产域**：WebFetch/curl/Node fetch 在本机均无法稳定访问 `hanzi.ewuse.com`，未取得新线上证据；P0-32 状态不变。
 - **优先级处理**：OPT-09 保持 P1（代码侧修复完成，待 CI）；OPT-03 保持 P0（多实例限流仍可能突破阈值）；外部项状态不变。
 - **构建副产物清理**：Next 构建自动写入的 `tmp/next-ci-check5` include 已从 `tsconfig.json` 移除（临时目录已删除）；未完成任务与归档计数不变。
-- **时间戳**：2026-11-29 20:24（UTC+8）；计数实算为未完成 4 / 已归档 167。
+- **时间戳**：2026-11-29 21:54（UTC+8）；计数实算为未完成 4 / 已归档 168。
 
 ## 1. 当前质量基线
 
@@ -46,7 +46,7 @@
 | 行数 | `node scripts/check-line-count.mjs` | ✅ `all <= 200` |
 | 根目录清洁度 | `node scripts/check-root-clean.mjs` | ✅ `root clean` |
 | i18n | `node scripts/i18n-lint.mjs` | ✅ 11 语言 / 11 扩展模块 / 175 键 |
-| 版本展示 | `node scripts/sync-version.mjs --check` | ✅ `v5.3.3 in sync` |
+| 版本展示 | `node scripts/sync-version.mjs --check` | ✅ `v5.3.4 in sync` |
 | 体积门禁 | `NEXT_DIST_DIR=tmp/next-ci-check5 node scripts/check-bundle-size.mjs` | ✅ JS gzip / 字体 raw：首屏 250.0 KB、字体 218.9 KB、总量 414.9 KB 达标 |
 | 文档相对链接 | `node scripts/check-doc-links.mjs` | ✅ 26 文件 / 292 链接 / 0 断链（本轮文档落盘后重跑） |
 | OpenAPI | `node node_modules/@redocly/cli/bin/cli.js lint --config docs/redocly.yaml docs/openapi.yaml` | ✅ valid，0 error / 0 warning |

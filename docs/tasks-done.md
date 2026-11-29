@@ -1,7 +1,7 @@
 # 已完成任务归档 · Tasks Done
 
-> 文档版本：v5.3.3（与项目版本同步，权威版本见 `package.json`）
-> 最近归档：**2026-11-29 — 体积门禁口径修复与 CI 失败定位（v5.3.2）**
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
+> 最近归档：**2026-11-29 — 文档全面同步与发布层版本校准（v5.3.4）**
 
 ## 2026-11-29 体积门禁口径修复批次 · v5.3.2
 
@@ -49,6 +49,7 @@
 | DOC-01 | 用 Redocly / Swagger CLI 校验 `docs/openapi.yaml` 并接入 CI | 文档/CI | v5.3.0 | `docs/openapi.yaml` 已为 OpenAPI 3.1 权威源；新增 `@redocly/cli@2.84.0`、`docs/redocly.yaml`、`openapi:lint` 脚本与 CI 步骤；实测 `Your API description is valid`（0 error / 0 warning） |
 | DOC-02 | 刷新 `docs/assets/screenshots/` 使其与 v5.2.61 UI 一致（当前部分为历史版本） | 文档 | v5.3.0 | 4 张截图（home-light/home-dark/learn/practice）重截为 1280×720 PNG；Playwright 逐页验证 `status200`/`urlStable`/`langZhCN`/`themeMatches`/`noConsentOverlay`/`noRawTranslationKey`；修复 `/zh-CN` 302 自环与 `home.heroSuffix` 空字符串回退后重截 |
 | DOC-03 | 新增文档相对链接自动校验脚本并接入 CI | 文档/CI | v5.3.0 | 新增 `scripts/check-doc-links.mjs`、`docs:links` 脚本与 CI 步骤；实测 26 文件 / 295 条相对链接 / 0 断链 |
+| DOC-04 | 全面同步文档与发布层版本至 v5.3.4 | 文档 | v5.3.4 | 核对入口/规范/状态/原型/协作文档与源码配置，修正技术栈版本、文件数量、路由外壳、token 单一来源、字体栈、API 状态码、CI 门禁与命令表；metadata / README / CHANGELOG / 任务台账同步 |
 
 > **本批次门禁**：`tsc --noEmit` 0 error；`eslint .` 0 error / 0 warning；全量单测 62 文件 / 298 用例通过（Vitest 3.2.7 兼容运行器，详见 `tasks.md` §1 说明）；`i18n:lint`、`check:lines`、`check:root`、`version:check`、文档链接、OpenAPI lint 全通过。
 

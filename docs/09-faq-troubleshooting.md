@@ -1,6 +1,6 @@
 # FAQ 与故障排除指南
 
-> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文按「用户问题 → 开发/本机问题 → 部署/线上问题」分栏，并提供**按症状检索**的速查表。背景见 [08-user-guide.md](08-user-guide.md)、[03-development.md](03-development.md)、[05-deployment.md](05-deployment.md)，未解决项见 [tasks.md](tasks.md)。
 

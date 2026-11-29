@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## [5.3.4] - 全面同步文档与发布层版本
+
+### Changed
+
+- 项目版本由 `5.3.3` 升级至 `5.3.4`；`metadata.json`、README 标题/页脚、OpenAPI 示例与任务台账同步到新版本。
+
+### Docs
+
+- 核对并修订入口、架构、开发、测试、部署、API、用户指南、FAQ、SEO/GEO、设计原型与协作文档：修正技术栈版本、目录/测试文件数量、页面 Server 外壳 + Client 内核、设计 token 单一来源、字体栈、API 状态码与缓存口径、CI 门禁与命令表。
+- 补齐安装/配置/使用与接口说明，统一术语、链接、版本戳和任务状态口径；`docs/alignment-checklist.md` 只记录当前差异，待办仍集中在 `docs/tasks.md`。
+
 ## [5.3.3] - 清理构建自动写入的临时 tsconfig 路径
 
 ### Fixed

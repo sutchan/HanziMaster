@@ -14,7 +14,7 @@ info:
     - 版本与错误码：`message` 为面向开发者的英文固定文案；客户端应依据 `error` 字段分支，
       不要解析 `message`。错误码定义见 `components/schemas/ErrorCode`。
     - 缓存：`/api/*` 返回 `Cache-Control: no-store`；`/llms.txt` 为 `force-static` Route Handler，返回 `Cache-Control: public, max-age=0, s-maxage=3600`。
-    - 版本：`info.version` 是本规范版本（5.3.4）；`GET /api/health` 的 `version` 是构建期注入的应用版本，权威源为 `package.json`（当前 5.3.3）。
+    - 版本：`info.version` 是本规范版本（5.3.4）；`GET /api/health` 的 `version` 是构建期注入的应用版本，权威源为 `package.json`（当前 5.3.4）。
     - 限流：`/api/progress` 为每同步码 30 次/分钟（进程内尽力而为实现，多实例下为 N 倍）。
   license:
     name: MIT
@@ -54,7 +54,7 @@ paths:
                 healthy:
                   value:
                     status: ok
-                    version: 5.3.3
+                    version: 5.3.4
                     build: '2611231000'
                     timestamp: '2026-11-23T02:00:00.000Z'
 

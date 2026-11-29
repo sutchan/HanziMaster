@@ -1,6 +1,6 @@
 # 用户操作指南
 
-> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文面向**最终用户**，说明如何第一次使用、完成一次完整学习闭环、管理进度与偏好。开发者接口见 [04-api-reference.md](04-api-reference.md)，故障处理见 [09-faq-troubleshooting.md](09-faq-troubleshooting.md)。界面截图位于 `docs/assets/screenshots/`（`home-light.png` / `home-dark.png` / `learn.png` / `practice.png`，4 张均已在 v5.3.0 重截为 1280×720 PNG；界面以当前实现为准）。
 

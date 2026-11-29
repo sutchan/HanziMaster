@@ -1,7 +1,7 @@
 {
-  "name": "HanziMaster 汉字大师 v5.3.3",
-  "version": "5.3.3",
-  "description": "v5.2.61: 修复 Vercel 部署警告——engines.node 由范围 >=24.11.0 改为精确 24.11.0，与 .nvmrc / CI / EdgeOne 一致；README×2 徽章与全部文档版本声明同步。",
+  "name": "HanziMaster 汉字大师 v5.3.4",
+  "version": "5.3.4",
+  "description": "v5.3.4: 全面同步项目文档与发布层版本——核对入口、架构、开发、测试、部署、API、原型与协作文档，修正技术栈版本、文件数量、API 状态码和 CI 门禁说明，统一版本戳与任务台账。",
   "keywords": [
     "Chinese characters",
     "Hanzi",
