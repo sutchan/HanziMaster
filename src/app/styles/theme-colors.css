@@ -1,4 +1,4 @@
-/* src/app/styles/theme-colors.css v5.2.43 */
+/* src/app/styles/theme-colors.css v5.3.1 */
 /* 色阶与阴影 Token（Tailwind v4 @theme）：
    修复 P2-1 —— 原 tailwind.config.ts 为死配置，ink / vermilion / indigo 等
    色阶工具类从未进入构建产物；本文件是这些 Token 的唯一来源。 */
@@ -61,4 +61,12 @@
   --shadow-ink-lg: 0 8px 40px rgb(26 26 26 / 0.12);
   --shadow-ink-xl: 0 12px 60px rgb(26 26 26 / 0.16);
   --shadow-vermilion-glow: 0 0 30px rgb(197 61 67 / 0.2);
+}
+
+/* OPT-09：浅色模式辅助文字需满足 WCAG AA 4.5:1；深色模式沿用上方原色阶。 */
+:root:not(.dark) {
+  --color-ink-300: #8f8879;
+  --color-ink-400: #6f6758;
+  --color-ink-500: #6b6356;
+  --color-ink-600: #645d51;
 }

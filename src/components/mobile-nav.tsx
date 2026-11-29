@@ -1,4 +1,4 @@
-// src/components/mobile-nav.tsx v5.2.49
+// src/components/mobile-nav.tsx v5.3.1
 'use client';
 
 import { APP_VERSION } from '@/lib/version';
@@ -153,7 +153,7 @@ export function MobileNav({ isOpen, onClose, t, locale: localeProp }: MobileNavP
               onClick={onClose}
               className={`block px-4 py-3 rounded-xl font-medium transition-colors duration-200 ${
                 currentPath === '/'
-                  ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-500 dark:text-vermilion-400'
+                  ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400'
                   : 'text-ink-600 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800'
               }`}
             >
@@ -164,7 +164,7 @@ export function MobileNav({ isOpen, onClose, t, locale: localeProp }: MobileNavP
               onClick={onClose}
               className={`block px-4 py-3 rounded-xl font-medium transition-colors duration-200 ${
                 currentPath === '/learn'
-                  ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-500 dark:text-vermilion-400'
+                  ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400'
                   : 'text-ink-600 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800'
               }`}
             >
@@ -175,7 +175,7 @@ export function MobileNav({ isOpen, onClose, t, locale: localeProp }: MobileNavP
               onClick={onClose}
               className={`block px-4 py-3 rounded-xl font-medium transition-colors duration-200 ${
                 currentPath === '/practice'
-                  ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-500 dark:text-vermilion-400'
+                  ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400'
                   : 'text-ink-600 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800'
               }`}
             >

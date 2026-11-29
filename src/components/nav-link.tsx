@@ -1,4 +1,4 @@
-// src/components/nav-link.tsx v5.2.49
+// src/components/nav-link.tsx v5.3.1
 'use client';
 
 import Link from 'next/link';
@@ -21,7 +21,7 @@ export function NavLink({ href, children }: NavLinkProps) {
       href={localizedHref(locale, href)}
       className={`px-4 py-2.5 rounded-xl font-medium transition-[background-color,color,transform] duration-200 relative group ${
         isActive
-          ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-500 dark:text-vermilion-400'
+          ? 'bg-vermilion-500/10 dark:bg-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400'
           : 'text-ink-600 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800 hover:text-ink-900 dark:hover:text-ink-50'
       }`}
     >

@@ -1,4 +1,4 @@
-// src/components/settings-dialog.tsx v5.3.0
+// src/components/settings-dialog.tsx v5.3.1
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -67,7 +67,16 @@ export function SettingsButton({ id = 'settings-open' }: { id?: string }) {
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent id="settings-dialog" closeLabel={t('common.close')} className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent
+          id="settings-dialog"
+          onCloseAutoFocus={(event) => {
+            // OPT-09：受控 Dialog 没有 DialogTrigger，关闭后显式把焦点还给对应触发按钮。
+            event.preventDefault();
+            document.getElementById(id)?.focus();
+          }}
+          closeLabel={t('common.close')}
+          className="max-h-[85vh] overflow-y-auto sm:max-w-md"
+        >
           <DialogHeader>
             <DialogTitle id="settings-title">{t('settings.title')}</DialogTitle>
             <DialogDescription>{t('settings.description')}</DialogDescription>

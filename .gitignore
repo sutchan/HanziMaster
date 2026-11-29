@@ -88,6 +88,8 @@ yarn-error.log*
 .vscode
 .idea
 *.txt
+# llms.txt 是 Next.js 路由目录名，不能被通用 .txt 忽略规则吞掉
+!src/app/llms.txt/
 .codebuddy/
 # Playwright 用例是正式测试资产，不能被临时目录规则忽略
 !e2e/
