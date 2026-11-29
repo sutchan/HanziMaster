@@ -1,6 +1,6 @@
 # Project Context
 
-> Document version: v5.2.61 (single source of truth: `package.json`)
+> Document version: v5.3.4 (this documentation revision; version authority: `package.json`, currently 5.3.3)
 
 This file is the English project context consumed by AI tooling. It is a **summary only**: the authoritative rules live in [coding-standards.md](coding-standards.md), [commit-template.md](commit-template.md), [git-workflow.md](git-workflow.md) and [index.md](index.md). If this file conflicts with them, fix this file.
 

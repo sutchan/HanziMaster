@@ -1,13 +1,13 @@
 ﻿# 项目概述
 
-> 文档版本：v5.3.0（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
 ## 1. 基本信息
 
 | 项目属性 | 值 |
 |---------|-----|
 | 项目名称 | HanziMaster 汉字大师 |
-| 当前版本 | v5.2.61（权威源 `package.json` 的 `version`） |
+| 当前版本 | v5.3.3（权威源 `package.json` 的 `version`；本轮文档修订标注 v5.3.4） |
 | 项目类型 | 汉字书写练习 Web 应用（纯前端，本地优先） |
 | 主要语言 | TypeScript（strict） |
 | 应用框架 | Next.js 16 App Router + React 19 |
@@ -20,26 +20,28 @@
 
 汉字书写学习的主要障碍不是「看不到字」，而是**看不到正确的笔顺与结构**，且缺少即时反馈。传统字帖依赖纸质临摹，无法给出笔画顺序提示、方向校验与进度追踪；通用语言学习应用则以词汇/语法为主，缺少田字格书写这一核心动作。
 
-HanziMaster 以「练习写汉字」为产品主线（v5.2.60 定位对齐），把「笔顺演示 → 田字格手写 → 拼音测验」压缩为一条无需注册、打开即用的闭环。产品明确**不做**通用聊天、AI 生成后端与账号体系，避免把学习工具变成内容平台。
+HanziMaster 以「练习写汉字」为产品主线，把「笔顺演示 → 田字格手写 → 拼音测验」压缩为一条无需注册、打开即用的闭环。产品明确**不做**通用聊天、AI 生成后端与账号体系，避免把学习工具变成内容平台。
 
 ### 1.2 量化目标与验证口径
 
 | 目标 | 指标 | 当前口径 / 目标 |
 |------|------|----------------|
 | 零门槛使用 | 注册步骤数 | 0；首屏即进入练习（首页 CTA 直达 `/practice`） |
-| 本地优先 | 学习明细上传量 | 0；只有用户主动上传的加密备份经 `/api/progress` 写入私有 Blob |
+| 本地优先 | 学习明细上传量 | 0；仅当用户主动使用同步码上传时，备份经 `/api/progress` 写入私有 Blob（Blob 侧存储，不承诺端到端加密） |
 | 多语言可达 | 界面语言数 | 11 种（含 `ar` RTL），`pnpm i18n:lint` 校验键集合一致 |
 | 内容覆盖 | 可学汉字数 | 12 个基础字，笔顺 SVG 数据约 12 KB |
 | 首屏性能 | 首屏 JS / 字体预算 | 首屏/懒加载 JS 按 gzip 传输体积、字体按 woff2 原始体积判定（`MAX_FIRST_LOAD_KB` / `MAX_FONT_KB`，OPT-01/11、CI-02） |
 | 代码质量 | 单文件行数 | ≤200 行（`pnpm check:lines`）；`tsc` 0 error、`eslint` 0/0 |
-| 测试覆盖 | 单测规模 | 62 文件 / 298 用例（v5.3.0 实测，见 `docs/tasks.md` §1 的运行器说明） |
+| 测试覆盖 | 单测规模 | `src/` 下 62 个单测文件；用例数以 `pnpm test` 实测输出为准（不维护固定数字，见 [06-testing.md](06-testing.md) §2） |
 | 线上可信度 | SEO / i18n 线上判据 | canonical / sitemap 无 `localhost`，`/zh-CN` 首屏 `lang="zh-CN"`（P0-32 待外部复验） |
 
 技术栈选型理由与架构分层见 [02-architecture.md](02-architecture.md)；部署形态与环境变量见 [05-deployment.md](05-deployment.md)。
 
 ## 2. 项目简介
 
-HanziMaster 汉字大师通过引导式练习、笔顺展示与结构提示帮助用户掌握汉字书写，提供基础学习、田字格书写练习、拼音测验与学习进度追踪；界面支持深色/浅色模式、11 种语言与移动端适配。进度主存储为浏览器 localStorage；可在设置面板生成同步码，将备份选择性同步到 Vercel Blob 私有 store（`/api/progress`，未配置时自动降级为纯本地）。无用户账户体系、无 AI 服务依赖。
+HanziMaster 汉字大师通过引导式练习、笔顺展示与结构提示帮助用户掌握汉字书写，提供基础学习、田字格书写练习、拼音测验与学习进度追踪；界面支持深色/浅色模式、11 种语言与移动端适配。进度主存储为浏览器 localStorage；可在设置面板生成同步码，将备份选择性同步到 Vercel Blob 私有 store（`/api/progress`，未配置凭证时返回 503 并降级为纯本地）。无用户账户体系、无 AI 服务依赖。
+
+**使用入口**：访问 `/`（功能介绍）、`/learn`（12 个基础汉字）、`/practice`（书写与测验）；页头齿轮打开设置面板切换主题、语言与进度选项；URL 语言前缀由 `src/proxy.ts` 协商（如 `/zh-CN/learn`）。面向用户的完整操作步骤见 [08-user-guide.md](08-user-guide.md)，开发者 API 见 [openapi.yaml](openapi.yaml)。
 
 ## 3. 目标与范围
 
@@ -68,21 +70,22 @@ HanziMaster 汉字大师通过引导式练习、笔顺展示与结构提示帮�
 
 | 分类 | 技术 | 声明版本 | 用途 |
 |------|------|---------|------|
-| 框架 | Next.js | `16.4.4` | App Router、构建、安全响应头、字体加载 |
-| UI | React / React DOM | `^19.1.0` | 组件与 RSC |
-| 语言 | TypeScript | `^5.7.3` | 类型系统（strict） |
-| 样式 | Tailwind CSS | `^4.0.12` | 原子化样式 |
-| 样式编译 | `@tailwindcss/postcss` / PostCSS | `^4.2.11` / `8.5.15` | 构建链 |
-| 设计令牌 | `globals.css @theme` + `styles/theme-colors.css` | — | 语义 token 与扩展色阶（单一来源，分层组织） |
-| 组件原语 | `@radix-ui/react-dialog ^1.3.1` / `react-slot ^1.5.0` / `react-tooltip ^1.4.1`；`shadcn ^4.11.0`（dev）；`lucide-react ^0.544.0` | — | 按需子包（无聚合包）、基础组件、图标 |
-| 样式工具 | `clsx` / `tailwind-merge` / `class-variance-authority` / `tw-animate-css` | — | 类名合并与变体 |
-| 错误监控 | `@sentry/nextjs ^11.10.0` | — | 未配置 DSN 时零开销（见 §7） |
+| 框架 | Next.js | `16.4.6` | App Router、构建、安全响应头、字体加载 |
+| UI | React / React DOM | `19.3.1` | 组件与 RSC |
+| 语言 | TypeScript | `6.0.3` | 类型系统（strict） |
+| 样式 | Tailwind CSS | `4.3.4` | 原子化样式 |
+| 样式编译 | `@tailwindcss/postcss` / PostCSS | `4.3.4` / `8.5.15` | 构建链 |
+| 设计令牌 | `globals.css @theme` + `styles/theme-colors.css` + `styles/utilities.css` | — | 语义 token、扩展色阶与动画工具类（单一来源，分层组织） |
+| 组件原语 | `@radix-ui/react-dialog 1.3.1` / `react-slot 1.5.0` / `react-tooltip 1.4.1`；`shadcn 4.23.0`（dev）；`lucide-react 1.76.0` | — | 按需子包（无聚合包）、基础组件、图标 |
+| 样式工具 | `clsx 2.1.1` / `tailwind-merge 3.7.1` / `class-variance-authority 0.7.1` / `tw-animate-css 1.4.0` | — | 类名合并与变体 |
+| 错误监控 | `@sentry/nextjs 11.11.0` | — | 未配置 DSN 时零开销（见 §7） |
 | 国际化 | 自定义 i18n Context | — | 11 语言，`TranslationKey` 联合类型 |
-| 测试 | Vitest `^3.2.4` + jsdom `^30.1.3` + Testing Library `^16.3.3` + `@vitest/coverage-v8` | — | 36 个单测文件（192 用例，以实测为准） |
-| E2E | Playwright `^1.64.1` + `@axe-core/playwright` | — | `e2e/`（home / a11y） |
-| Lint | ESLint `^9.39.4` + `@typescript-eslint ^8.60.0` + Next 插件 | — | flat config |
-| 格式化 | `.prettierrc.json`（配置存在） | — | `prettier` 已安装，`pnpm format` 可用 |
-| 字体 | `next/font/google` | — | Space Grotesk / Playfair Display / Noto Serif SC / JetBrains Mono |
+| 测试 | Vitest `5.1.1` + jsdom `30.1.3` + Testing Library `16.3.3` + `@vitest/coverage-v8 5.1.1` | — | 62 个单测文件；用例数以 `pnpm test` 实测为准 |
+| E2E | `@playwright/test 1.65.1` + `@axe-core/playwright 4.14.0` | — | `e2e/`，当前仅 `a11y.spec.ts`；CI 的 e2e job 已实跑该门禁 |
+| Lint | ESLint `10.15.0` + `@typescript-eslint 8.73.0` + Next 插件 `16.4.6` | — | flat config |
+| 格式化 | Prettier `3.10.1`（`.prettierrc.json`） | — | `pnpm format` 可用 |
+| API 规范 | `@redocly/cli 2.84.0` | — | `pnpm openapi:lint` 校验 `docs/openapi.yaml`，CI 内置 |
+| 字体 | `next/font/google`（Space Grotesk / Playfair Display / JetBrains Mono）+ `globals.css:16` 系统中文衬线栈 | — | 仅 3 款拉丁字体由 next/font 加载；`--font-serif` 非 Noto Serif SC |
 
 版本信息的唯一权威源是 `package.json`；本表在依赖变更时同步，勿按记忆填写。运行期版本展示链路见 [03-development.md](03-development.md) §4。
 
@@ -92,15 +95,16 @@ HanziMaster 汉字大师通过引导式练习、笔顺展示与结构提示帮�
 HanziMaster/
 ├── src/                            # 应用源码
 │   ├── app/                        # App Router 路由与全局样式
-│   │   ├── page.tsx / learn/ / practice/          # 三个页面路由
+│   │   ├── page.tsx / learn/ / practice/          # 三个 Server 外壳页面路由
+│   │   │                                          #   交互内核在 components/pages/*-page.tsx（Client）
 │   │   ├── error.tsx / loading.tsx / not-found.tsx / global-error.tsx
 │   │   ├── learn/error.tsx · practice/error.tsx   # 路由级错误边界
 │   │   ├── privacy/ · terms/       # 法律条款静态页（内容在 src/content/）
 │   │   ├── api/health/route.ts     # 健康检查端点
-│   │   ├── api/progress/route.ts   # 可选云端进度同步（GET / PUT，Vercel Blob）
-│   │   ├── manifest.ts / robots.ts / sitemap.ts   # PWA 与 SEO
-│   │   ├── globals.css             # 语义 design token（@theme）
-│   │   └── styles/                 # utilities.css / keyframes.css / rtl.css / theme-colors.css
+│   │   ├── api/progress/route.ts   # 可选云端同步（POST {code, backup?}；GET 405）
+│   │   ├── manifest.ts / robots.ts / sitemap.ts / llms.txt/route.ts   # PWA 与 SEO/GEO
+│   │   ├── globals.css             # 语义 design token（@theme，含 --font-serif 系统中文栈）
+│   │   └── styles/                 # utilities.css / keyframes.css / rtl.css / theme-colors.css / reduced-motion.css
 │   ├── proxy.ts                    # Next.js 16 中间件：URL 级 i18n 前缀协商与请求头注入
 │   ├── components/                 # ui/ learn/ practice/ state/ 与跨页面组件
 │   ├── hooks/                      # use-progress / use-pronunciation / use-haptic …
@@ -109,15 +113,15 @@ HanziMaster/
 │   └── lib/                        # characters / storage / utils / version / progress-utils
 │       ├── i18n/                   # index.ts / translate.ts / translations/（11 语言）+ extensions/
 │       └── __tests__/              # 纯逻辑单测
-├── e2e/                            # Playwright 端到端测试（home / a11y）
-├── docs/                           # 规范文档 18 篇（见 docs/index.md）
-├── prototype/                      # 6 个 HTML 骨架 + styles/ + scripts/ + 4 篇文档
-├── scripts/                        # 9 个 Node 工具脚本（见 [03-development.md](03-development.md) §3）
+├── e2e/                            # Playwright 端到端测试（仅 a11y.spec.ts）
+├── docs/                           # 规范文档 23 篇 md + openapi.yaml（见 [index.md](index.md)）
+├── prototype/                      # 11 HTML / 12 CSS / 13 JS / 5 md
+├── scripts/                        # 18 个 Node 工具脚本（见 [03-development.md](03-development.md) §3）
 ├── tmp/                            # 会话级临时文件（gitignore，会话结束清空）
 ├── cache/                          # 可再生缓存：TS 增量、Vitest/Vite 缓存与覆盖率（gitignore）
 ├── log/                            # 运行日志：测试输出等（gitignore）
 ├── reports/                        # 正式核验产物（gitignore，不提交）
-├── .github/                        # workflows/（ci.yml / deploy.yml / release.yml）、dependabot.yml、社区文件
+├── .github/                        # workflows/（ci.yml quality/coverage/e2e · deploy.yml · release.yml）、dependabot.yml、社区文件
 ├── .trae/                          # 编辑器协作规则与命令
 ├── sentry.edge.config.ts / sentry.server.config.ts       # Sentry 构建配置（未配 DSN 时不启用）
 ├── package.json                    # 依赖、脚本、版本唯一权威源
@@ -138,11 +142,11 @@ HanziMaster/
 
 ## 7. 环境变量
 
-运行核心页面**不需要任何变量**；以下均为可选，占位说明见 `.env.example`：
+运行核心页面**不需要任何变量**；但**生产构建必须显式注入 `NEXT_PUBLIC_SITE_URL`**（`next.config.mjs` 对非法值 fail-closed 阻断构建；未注入时 `scripts/prepare-site-url.mjs` 写入兜底域名，见 [05-deployment.md](05-deployment.md) §3 / §7）。占位说明见 `.env.example`：
 
 | 变量 | 说明 | 必填 |
 |------|------|------|
-| `NEXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 `metadataBase` / canonical / hreflang / sitemap；本地留空回退 `http://localhost:3000` | 生产部署必填 |
+| `NEXT_PUBLIC_SITE_URL` | 站点绝对地址（无尾斜杠/query/hash），用于 `metadataBase` / canonical / hreflang / sitemap；本地留空回退 `http://localhost:3000` | **生产构建必填**（非法值阻断构建） |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | GA4 衡量 ID；未设置完全不加载统计脚本，设置后仍需用户在同意横幅中选择「接受」 | 否 |
 | `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | Sentry 错误监控与 source maps 上传；未设置 DSN 时不启用、零开销 | 否（CI 构建需 AUTH_TOKEN 上传） |
 | `BLOB_HANZI_READ_WRITE_TOKEN` / `BLOB_HANZI_STORE_ID` | 可选云端进度同步：Vercel Blob 私有 store 的读写凭证与 store 标识（应用自有变量名，优先于 SDK 默认的 `BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID`，后者仍兼容）；未配置时 `/api/progress` 返回 503，应用保持纯本地模式 | 否 |
@@ -160,4 +164,5 @@ HanziMaster/
 - [开发指南](03-development.md)
 - [API 参考](04-api-reference.md)
 - [编码规范](coding-standards.md)
+- [用户操作指南](08-user-guide.md)
 - [部署指南](05-deployment.md)

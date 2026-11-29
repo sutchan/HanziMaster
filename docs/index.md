@@ -1,6 +1,6 @@
 ﻿# HanziMaster 文档中心
 
-> 文档版本：v5.2.61（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
 本目录是项目**规范文档的唯一存放位置**（`docs/` 共 23 篇 Markdown + 1 份 OpenAPI 规范）。本文给出文档分层、单一职责矩阵、术语与格式约定；根级 README / CONTRIBUTING 只是入口摘要，不另立规则。
 
@@ -39,6 +39,7 @@
 | **[commit-template.md](commit-template.md)** | **提交信息格式、type 表、示例、`.gitmessage` 模板** | 分支策略、PR 流程 |
 | **[git-workflow.md](git-workflow.md)** | **分支模型、开发流程、PR、代码审查、发版流程** | 提交信息格式细则 |
 | [AGENTS.md](AGENTS.md) | AI 助手在本仓库的协作约定（含工具标记） | 重复定义规范 |
+| [i18n-review.md](i18n-review.md) | 11 语言译文审校清单（新增/修改词条的 PR 自查项与人工审校流程） | 重复定义编码规范、维护任务清单 |
 | [project.md](project.md) | 面向工具链的英文项目上下文摘要 | 独立结论（须与本文一致） |
 | [alignment-checklist.md](alignment-checklist.md) | 规范—原型—代码对齐现状与差异 | 待办清单（→ tasks.md） |
 | [code-review-2026-11-20.md](code-review-2026-11-20.md) | 2026-11-20 代码审查发现的缺陷清单、成因与修复方案（已修复项的历史记录） | 当前待办（→ tasks.md） |
@@ -55,7 +56,7 @@
 
 **写代码前**：[coding-standards.md](coding-standards.md)（命名/目录/token/i18n）+ [04-api-reference.md](04-api-reference.md)（现有 API）。
 
-**提交前**：[commit-template.md](commit-template.md) → [coding-standards.md](coding-standards.md) §11 → [git-workflow.md](git-workflow.md) §4。
+**提交前**：[commit-template.md](commit-template.md) → [coding-standards.md](coding-standards.md) §11 → [git-workflow.md](git-workflow.md) §4；涉及译文改动再加 [i18n-review.md](i18n-review.md)。
 
 **发版前**：[coding-standards.md](coding-standards.md) §3 → [git-workflow.md](git-workflow.md) §6 → [05-deployment.md](05-deployment.md)。
 
@@ -95,7 +96,7 @@
 
 ## 5. 版本戳规则
 
-- 产品版本的唯一权威源是 `package.json` 的 `version`（本次修订时为 `5.2.61`）。文档版本戳只是「该文档最后修订时对应的项目版本」的展示位，**不是第二权威源**。
+- 产品版本的唯一权威源是 `package.json` 的 `version`（当前为 `5.3.3`）。本轮文档修订统一标注 `v5.3.4`，仅表示该文档最后修订的批次，**不是第二权威源**；不得反向修改 `package.json` 去迁就文档标注。
 - **只更新本次实际改动的文档**的版本戳；未改动文档保留原戳是合法的，不得为了「看起来一致」批量刷写全部文档。
 - 全局展示位（`package.json` / `metadata.json` / `README.md` / `README_EN.md` / `CHANGELOG.md`）每次发版必须同步，见 [coding-standards.md](coding-standards.md) §3。
 - 发版前用 `node -e "console.log(require('./package.json').version)"` 实查真实版本，勿按会话记忆或旧快照填写。
@@ -104,7 +105,7 @@
 
 项目强制 pnpm（`preinstall: npx only-allow pnpm`、`.npmrc` 的 `engine-strict` / `package-manager-strict`），因此**所有面向开发者的文档命令一律写 `pnpm`**。仅以下位置允许出现 `npm`，且属平台内部命令，不应被误改：
 
-- `edgeone.json` 的 `installCommand`（`npm install -g pnpm@11 && pnpm install`）与 `buildCommand`（`npm run build`）——由 EdgeOne 构建器执行，平台内部已切到 pnpm。
+- `edgeone.json` 的 `installCommand`（`npm install -g pnpm@11.24.0 && pnpm install`）与 `buildCommand`（`npm run build`）——由 EdgeOne 构建器执行，平台内部已切到 pnpm；与 `package.json` 的 `packageManager: pnpm@11.24.0` 一致。
 - `package.json` 的 `preinstall`（`npx only-allow pnpm`）。
 - `CHANGELOG.md` 历史条目中对旧命令的引用（历史记录不篡改）。
 

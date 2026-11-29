@@ -86,36 +86,36 @@
 
 ### P1-B · Node / pnpm 版本未显式锁定，安装命令存在分歧
 
-- **具体表现**：`package.json:6` 固定 `pnpm@11.24.0`、`:77-80` `engines.node >= 24.11.0`、`engines.pnpm >=11`，`.nvmrc:1` 为 `24.11.0`；但 `vercel.json:1-11` 只有 `framework` 与缓存头，**没有** `buildCommand` / `installCommand` / `nodeVersion`。`package.json:34` 的 `preinstall: npx only-allow pnpm` 会拒绝 npm/yarn 安装。文档 `docs/05-deployment.md:17` 声称存在 `.npmrc` 的 `engine-strict` / `package-manager-strict`，仓库实际**没有** `.npmrc`。
-- **影响范围**：若 Vercel 项目的 Node 版本低于 24.11 或安装命令走 npm，`preinstall` 守卫或 engines 约束会令安装/构建失败；若依赖由不带 `--frozen-lockfile` 的流程解析，可能产生与 CI 不同的依赖集。
+- **具体表现（历史快照）**：基线 `package.json` 固定 `pnpm@11.24.0`、`engines.node >= 24.11.0`，`.nvmrc:1` 为 `24.11.0`，但 `vercel.json` 只有 `framework` 与缓存头，缺少 `buildCommand` / `installCommand` / `nodeVersion`。**现状（已修复）**：`package.json:85-89` 锁定 `engines.node = 24.11.0` / `pnpm >= 11`，`package.json:41` 的 `preinstall: npx only-allow pnpm` 仍在；`vercel.json:1-4` 已显式写 `installCommand: pnpm install --frozen-lockfile` 与 `buildCommand: pnpm build`，仓库已有 `.npmrc`（`engine-strict` / `package-manager-strict`），`docs/05-deployment.md:17` 的表述与现状一致。Node 版本键平台不支持，仍需 Vercel 项目设置 24.11.x（§0.1 P1-B）。
+- **影响范围**：若 Vercel 项目的 Node 版本低于 24.11 或安装命令走 npm，`preinstall` 守卫或 engines 约束仍会令安装/构建失败；`vercel.json` 已固定 `--frozen-lockfile`，依赖集与 CI 一致。
 - **排查所需信息**：Vercel Project Settings → Build & Development Settings 的 Node.js Version / Install Command / Build Command；是否识别 `packageManager` 使用 pnpm；构建日志前 20 行的 `node -v` / `pnpm -v` / install 命令。
-- **验证方式**：构建日志显示 Node 24.11.x 与 pnpm 11.24.0；本地干净环境 `pnpm install --frozen-lockfile && pnpm build` 通过。建议修复方向：在 `vercel.json` 显式写 `nodeVersion`、`installCommand: pnpm install --frozen-lockfile`、`buildCommand: pnpm build`，并把 `.npmrc` 文档表述改为实际机制（`packageManager` + `preinstall`）。
+- **验证方式**：构建日志显示 Node 24.11.x 与 pnpm 11.24.0；本地干净环境 `pnpm install --frozen-lockfile && pnpm build` 通过。历史建议中的 `installCommand` / `buildCommand` 与 `.npmrc` 对齐已落地；`nodeVersion` 因平台不支持配置键，只能在 Vercel 项目设置中选择。
 
 ### P1-C · proxy 误拦截 OG/Twitter 动态图路由（新发现，代码层风险）
 
-- **具体表现**：`src/proxy.ts:54-57` 的 matcher 仅排除 `_next/`、`api/`、`monitoring` 与**带点号**的静态文件；约定式图片路由 `/opengraph-image`（`src/app/opengraph-image.tsx`）与 `/twitter-image`（`src/app/twitter-image.tsx`）都不含点号也不是合法 locale，命中 `:43-51` 的分支，被 **302 到 `/en/opengraph-image`**。`docs/tasks.md:193` 记录线上 `/opengraph-image`、`/twitter-image` 均 302 且 og:image MISSING——此前归因于旧构建，但按当前代码推演，新构建部署后该 302 **仍会发生**。
-- **影响范围**：社交分享卡片缺图（微信/X/Slack/多数爬虫不跟随 302 取图）；同时任何新增的「无点号、无语言前缀」路由都会被误重定向，属通用路由缺陷。
+- **具体表现（历史快照）**：基线 `src/proxy.ts` 的 matcher 仅排除 `_next/`、`api/`、`monitoring` 与带点号静态文件；`/opengraph-image`、`/twitter-image` 会命中语言协商分支并被 302。`docs/tasks-done.md:106` 记录当时线上两路由 302 且 og:image MISSING。**现状（已修复）**：`src/lib/proxy-matcher.ts:4-20` 统一 matcher 与运行时守卫，bypass `opengraph-image` / `twitter-image` / `icon` / `manifest` / `favicon`；`src/proxy.ts:24,62-65` 复用同一规则并新增 4 组单测，线上验收仍属 P0-32。
+- **影响范围（历史）**：社交分享卡片缺图（微信/X/Slack/多数爬虫不跟随 302 取图）；当时任何新增的「无点号、无语言前缀」路由都可能被误重定向。
 - **排查所需信息**：部署后 `/opengraph-image`、`/twitter-image` 的 HTTP 状态与 `content-type`；HTML 中 `og:image` / `twitter:image` 的最终 URL；社交调试器（如 X Card Validator）抓取结果。
 - **验证方式**：
   ```
   curl -sSI https://<域名>/opengraph-image          # 期望 200 + image/png，而非 302
   curl -sSL https://<域名>/zh-CN | grep -io '<meta[^>]*og:image[^>]*>'
   ```
-  修复方向：扩展 proxy matcher 排除 `opengraph-image|twitter-image|icon|manifest` 等无点号约定路由，或把这些图片路由改为语言前缀形式并同步 metadata。
+  历史修复方向的第一项已落地（§0.1 P1-C）；当前只需部署后确认两路由返回 200 `image/png`。
 
 ### P1-D · GA4 变量构建期内联，易出现「配了但不生效」
 
-- **具体表现**：`src/components/google-analytics.tsx:10,48-67` 读取 `NEXT_PUBLIC_GA_MEASUREMENT_ID` 并加载 `www.googletagmanager.com/gtag/js`；`NEXT_PUBLIC_*` 在 **build 时**内联，运行时改变量无效；加载还需 `NODE_ENV=production` 且用户同意；CSP 放行域名见 `next.config.mjs:49-50,63`。
+- **具体表现**：`src/components/google-analytics.tsx:10,23,48-66` 读取 `NEXT_PUBLIC_GA_MEASUREMENT_ID` 并加载 `www.googletagmanager.com/gtag/js`；`NEXT_PUBLIC_*` 在 **build 时**内联，运行时改变量无效；加载还需 `NODE_ENV=production` 且用户同意；CSP 放行域名见 `next.config.mjs:53-73`（`connect-src` 在 `:62`）。
 - **影响范围**：仅在 Preview/Runtime 设置该变量时统计脚本不会出现在产物中（数据缺失但不阻断构建）；误配生产 ID 到 Preview 会污染数据。
-- **排查所需信息**：Vercel Production/Preview 环境中该变量是否存在及值前缀（`G-`）；同意横幅的 consent update 是否按 `docs/tasks.md` P1-46 要求联动；浏览器控制台 CSP 违规报告。
+- **排查所需信息**：Vercel Production/Preview 环境中该变量是否存在及值前缀（`G-`）；同意横幅的 consent update 是否按 `docs/tasks-done.md:90` 的 P1-46（已完成并归档）要求联动；浏览器控制台 CSP 违规报告。
 - **验证方式**：未同意时 Network 面板无 `googletagmanager.com` 请求；同意后请求 200 且 HTML 含正确测量 ID；`curl -sSL https://<域名> | grep -o 'gtag/js?id=G-[^"&]*'`。
 
 ### P1-E · 双部署通道与 Release 门禁把「跳过」视为成功
 
-- **具体表现**：`deploy.yml:3-6` 在每次 `main` push 触发；Vercel 侧如同时开启 Git Integration 会额外自动部署，两者可能竞争同一 commit 的产物。`release.yml:85-92` 明确允许 Deploy 为 `skipped` 仍发布 Release（`docs/05-deployment.md:119` 也如此描述）。
-- **影响范围**：同一 commit 产生两个部署、版本号/build 编号漂移；Tag 可发出正式 Release 而生产仍是旧构建，形成「发布成功但没上线」的事故模式（P0-A 已实际发生一次）。
+- **具体表现（历史快照）**：基线中 `deploy.yml:3-6` 在每次 `main` push 触发，Vercel 侧如同时开启 Git Integration 会额外自动部署；`release.yml:85-92` 曾允许 Deploy 为 `skipped` 仍发布 Release。**现状**：`release.yml:92-93` 已拒绝非 `success`，`docs/05-deployment.md:125` 明确「正式仓库缺 Secrets 直接失败，fork 才跳过」；双部署通道是否同时开启仍需平台确认（§0.1 P1-E）。
+- **影响范围（历史）**：同一 commit 可能产生两个部署、版本号/build 编号漂移；当时 Tag 可发出正式 Release 而生产仍是旧构建，形成「发布成功但没上线」的事故模式（P0-A 已实际发生一次）。
 - **排查所需信息**：Vercel 项目 Git Integration 是否启用、Production Branch 映射；GitHub Actions 与 Vercel Deployments 的时间线对照；自定义域当前指向哪个部署。
-- **验证方式**：在 Vercel Deployments 与 Actions 列表逐条比对同一 SHA 的部署数与最终 serving deployment；临时只保留一个通道并观察一次 push；修正 Release 门禁为「Deploy 必须 success 且指向该 SHA」。
+- **验证方式**：在 Vercel Deployments 与 Actions 列表逐条比对同一 SHA 的部署数与最终 serving deployment；Release 门禁已修正为「Deploy 必须 success」，当前只需关闭其中一条通道并观察一次 push。
 
 ---
 
@@ -123,36 +123,35 @@
 
 ### P2-A · `vercel.json` 缓存规则覆盖非哈希资源（含 SW）
 
-- **表现**：`vercel.json:3-10` 对所有 `.js|css|svg|png|...` 一律 `max-age=31536000, immutable`，包括 `public/sw.js`、`public/icon.svg`。SW 注册 URL 带 `?v=${APP_VERSION}-${BUILD_ID}`（`src/components/pwa-install-prompt.tsx:23-28`，build id 为 10 位 yymmddhhmm），版本变化会换 URL，因此当前不会永久锁死；但规则过宽且 `next.config.mjs:94-96` 已对页面响应注入安全头，平台侧还可能有第二套缓存/头行为。
-- **影响**：SW 更新依赖查询串而非标准缓存语义，若 CDN 忽略 query 或未来注册逻辑改动会出现旧 SW 常驻；非哈希静态资源更新延迟。
+- **表现（历史快照）**：基线 `vercel.json` 曾对所有 `.js|css|svg|png|...` 一律 `immutable`，包括 `public/sw.js`、`public/icon.svg`；SW 注册 URL 带 `?v=${APP_VERSION}-${BUILD_ID}`（`src/components/pwa-install-prompt.tsx:28`，build id 为 10 位 yymmddhhmm）。**现状（已修复）**：`vercel.json:5-13` 仅对 `/_next/static/(.*)` 设 `immutable`，`/sw.js` 单独为 `public, max-age=0, must-revalidate`；`next.config.mjs:53-95` 集中注入安全头，`scripts/check-csp-consistency.mjs:20-32` 校验 `vercel.json` 不重复安全头、不覆盖 SW（§0.1 P2-A）。
+- **影响（历史）**：SW 更新依赖查询串而非标准缓存语义，若 CDN 忽略 query 或未来注册逻辑改动会出现旧 SW 常驻；非哈希静态资源更新延迟。
 - **排查信息**：`curl -sSI https://<域名>/sw.js` 的 `Cache-Control`；Vercel 控制台是否有额外 Headers 覆写。
-- **验证**：部署新版本后浏览器 DevTools → Application → Service Workers 显示新脚本 URL；旧缓存被清理。建议把 immutable 限定到 `/_next/static/*` 与带哈希资产。
+- **验证**：部署新版本后浏览器 DevTools → Application → Service Workers 显示新脚本 URL；旧缓存被清理。历史建议的 immutable 收窄已落地，当前只需核对响应头。
 
 ### P2-B · 构建期 Google Fonts 外网依赖
 
-- **表现**：`src/app/layout.tsx:4,20-40` 使用 `next/font/google` 的 4 个字体族，构建期需访问 Google Fonts；`docs/05-deployment.md:19` 已注明离线/沙箱构建可能失败。
+- **表现**：`src/app/layout.tsx:4,20-42` 使用 `next/font/google` 的字体族（Noto Serif SC 已移除，见 OPT-01），构建期仍需访问 Google Fonts；`docs/05-deployment.md:19` 已注明离线/沙箱构建可能失败。
 - **影响**：若 Vercel 构建容器无法访问 `fonts.googleapis.com` / `fonts.gstatic.com`，构建直接失败（非代码缺陷，但需平台放行）。
 - **排查信息**：构建日志中的字体下载错误；平台出网策略/代理设置。
-- **验证**：平台构建日志无字体下载失败；产物 CSS 含自托管 `@font-face`，页面 `font-src 'self'` 下字体正常显示（`next.config.mjs:61`）。
+- **验证**：平台构建日志无字体下载失败；产物 CSS 含自托管 `@font-face`，页面 `font-src 'self'` 下字体正常显示（`next.config.mjs:60`）。
 
 ### P2-C · Vercel Blob 云同步未配置 + 备份上限超 Serverless body limit
 
-- **表现**：`src/app/api/progress/route.ts:13,21,44` 只有在 `BLOB_READ_WRITE_TOKEN` 或 `BLOB_STORE_ID` 存在时才启用，否则 `/api/progress` 返回 503、前端保持本地模式；`.env.example:30-33` 只说明本地读写 token，**未说明线上 OIDC 需要的 `BLOB_STORE_ID`**。`src/lib/cloud-sync.ts:8` 的 `MAX_BACKUP_BYTES = 5 * 1024 * 1024`（5 MB）高于 Vercel Serverless 常见 4.5 MB 请求体上限。
-- **影响**：未配置 Blob store 时云同步功能不可用（核心学习/练习不受影响）；配置后接近 5 MB 的备份可能在平台层被 413 拒绝，早于应用校验。
-- **排查信息**：Vercel 项目是否关联 Blob store、`BLOB_STORE_ID` 是否存在；控制台 Blob 用量；云同步按钮的实际错误码。
-- **现状（2026-11-23）**：Blob 凭证改用应用自有变量名 `BLOB_HANZI_STORE_ID` / `BLOB_HANZI_READ_WRITE_TOKEN`（`src/lib/blob-credentials.ts` 显式传给 `@vercel/blob`，SDK 默认的 `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` 仍兼容）；平台侧按新变量名配置即可。
-- **验证**：`curl -sS -i https://<域名>/api/progress?code=test` ——未配置时预期 503 `not_configured`；配置后小备份 PUT/GET 往返成功，>4.5 MB 备份在平台层的行为需实测后把应用上限下调至 ≤4 MB。
+- **表现（历史快照）**：基线 `src/app/api/progress/route.ts` 依赖 SDK 默认凭证，`.env.example` 只说明本地读写 token；`src/lib/cloud-sync.ts` 的 `MAX_BACKUP_BYTES` 曾为 5 MB，高于 Vercel Serverless 常见 4.5 MB 请求体上限。**现状（已修复）**：`src/lib/blob-credentials.ts:11-42` 把 `BLOB_HANZI_READ_WRITE_TOKEN` / `BLOB_HANZI_STORE_ID`（兼容 SDK 默认名）显式传给 `@vercel/blob`，仅 Store ID 时走 OIDC；`src/lib/cloud-sync.ts:9` 的 `MAX_BACKUP_BYTES = 4 * 1024 * 1024`（4 MB），`src/app/api/progress/route.ts:25-46` 是唯一读写入口；`.env.example:30-36` 已说明变量名与 OIDC。
+- **影响**：未配置 Blob store 时云同步不可用（核心学习/练习不受影响，预期 503 `not_configured`）；4 MB 应用上限现低于平台 4.5 MB 请求体限制。
+- **排查信息**：Vercel 项目是否关联 Blob store、`BLOB_HANZI_STORE_ID` 是否存在；控制台 Blob 用量；云同步按钮的实际错误码。
+- **验证**：`curl -sS -i -X POST https://<域名>/api/progress -H 'Content-Type: application/json' -d '{"code":"<32位小写hex>"}'` ——未配置时预期 503 `not_configured`，配置后读取 200 / 404 `not_found`；写入同样用 POST 携带 `backup` JSON 字符串，空进度为 400 `empty_progress`，读写失败为 502。旧 `GET ?code=` 通道已关闭，仅返回 405 `use_post`。
 
 ### P2-D · 文档/配置漂移与不可复现的部署命令
 
 - **表现**：
-  - `docs/05-deployment.md:145` 称「全部依赖精确版本」，但 `package.json:41` 的 `@vercel/blob` 为 `^2.9.0`（lockfile 解析 2.9.0）。
-  - `docs/05-deployment.md:17` 声称 `.npmrc` 存在，实际不存在（唯一强制点为 `packageManager` + `preinstall`）。
-  - `deploy.yml:54-56` 使用 `npx vercel`（CLI 未钉版本，随时解析最新版），构建可复现性弱于其余链路。
-  - `scripts/check-csp-consistency.mjs:15-17` 只比对 `edgeone.json` 与 `next.config.mjs`，**未校验 `vercel.json`**；不过 `vercel.json` 当前只设缓存头，暂无 CSP 冲突。
+  - 历史：`docs/05-deployment.md` 曾与依赖声明不一致。**现状**：`docs/05-deployment.md:156` 已如实表述，`package.json:48` 的 `@vercel/blob` 钉为 `2.9.0`。
+  - 历史：`.npmrc` 不存在。**现状**：`.npmrc` 已存在，`docs/05-deployment.md:17` 与事实一致（`packageManager` + `preinstall` 仍为强制点）。
+  - 历史：`deploy.yml` 使用未钉版本的 `npx vercel`。**现状**：`deploy.yml:58-61` 使用 `pnpm dlx vercel@66.5.0`。
+  - 历史：`scripts/check-csp-consistency.mjs` 未校验 `vercel.json`。**现状**：`scripts/check-csp-consistency.mjs:20-32` 已校验 `vercel.json` 是否重复安全头、是否用宽泛 immutable 覆盖 SW（§0.1 P2-D）。
 - **影响**：误导排障、升级/回滚策略与实际不一致；CLI 大版本升级可能破坏部署脚本。
 - **排查信息**：`pnpm-lock.yaml` 的 specifier 与 resolve；Vercel CLI 版本构建日志；平台 Headers 配置截图。
-- **验证**：把文档表述改为事实；为 deploy 钉 `vercel@<version>` 或加入 devDependencies；扩展 `check:csp` 覆盖 Vercel 配置。
+- **验证**：上述动作均已完成（§0.1 P2-D）：文档表述对齐、`vercel@66.5.0` 钉版、`check:csp` 覆盖 Vercel 配置；当前只需在部署后核对平台响应头。
 
 ---
 
@@ -160,10 +159,10 @@
 
 | 疑似问题 | 排除依据 |
 |---|---|
-| `proxy.ts` 在 Edge 运行时用 Node-only API | `src/proxy.ts:6-8` 只导入 `next/server` 与纯 TS 模块；`:31-35,49-51` 只用 `Headers`/`NextResponse`；无 `fs/path/child_process`；仓库无 `middleware.ts` |
-| i18n 需要静态生成多套页面 / ISR 缓存失效 | 无 `revalidate` / `generateStaticParams` / `force-cache`；语言前缀由 proxy 重写到同一页面；`layout.tsx` 用 `headers()`/`cookies()` 走请求期动态渲染，Vercel Serverless/Edge 均支持 |
-| Sentry tunnel 被语言协商重定向 | `src/proxy.ts:54-57` matcher 显式排除 `monitoring` |
-| 静态资源缺失导致断链 | `public/` 实有 `icon.svg`、`llms.txt`、`offline.html`、`sw.js`；SW 依赖的两个文件均存在；`docs/assets/screenshots/*` 仅 README 使用，不参与站点发布 |
+| `proxy.ts` 在 Edge 运行时用 Node-only API | `src/proxy.ts:9` 只导入 `next/server` 与纯 TS 模块；`:24,49-57` 只用 `Headers`/`NextResponse`；无 `fs/path/child_process`；仓库无 `middleware.ts` |
+| i18n 需要静态生成多套页面 / ISR 缓存失效 | i18n 页面无 `revalidate` / `generateStaticParams` / `force-cache`（`/llms.txt` 单独 `force-static`）；语言前缀由 proxy 重写到同一页面；`layout.tsx` 用 `headers()`/`cookies()` 走请求期动态渲染，Vercel Serverless/Edge 均支持 |
+| Sentry tunnel 被语言协商重定向 | `src/proxy.ts:62-65` matcher 显式排除 `monitoring` |
+| 静态资源缺失导致断链 | `public/` 实有 `icon.svg`、`offline.html`、`sw.js`（`llms.txt` 已改为 `src/app/llms.txt/route.ts` Route Handler，不占 `public/`）；SW 依赖的两个文件均存在；`docs/assets/screenshots/*` 4 张已在 v5.3.0 重截为 1280×720，仅 README 使用，不参与站点发布 |
 | 数据库/后端连接阻塞 | 无数据库；主流程仅 localStorage；唯一外部 API 是可选的 Vercel Blob（见 P2-C） |
 | `reports/` / `coverage/` 进入构建 | `.gitignore:41,43` 忽略；coverage 目录为 `cache/coverage`，CI 仅上传 artifact；`vercel.json` 无自定义 outputDirectory |
 | 本机 `.env.local` 会带密钥上 Vercel | 文件被 `.gitignore:73-75` 排除，且内容仅含一个与站点无关的原型用 key |
@@ -172,7 +171,7 @@
 
 ## 5. 建议处置顺序与一次性验证清单
 
-**顺序**：P0-B（平台填 `NEXT_PUBLIC_SITE_URL`）→ P0-A（三项 Secrets + 重跑 Deploy，确认不再 skip）→ P1-C（修 proxy 图片路由，可与 P0 并行改代码）→ P1-B / P1-A（显式锁版本、用临时 Preview 验证带 Sentry 的构建）→ P1-D / P1-E（GA 与部署通道收敛）→ P2 各项。
+**顺序（按 §0.1 当前状态）**：P0-B（平台填 `NEXT_PUBLIC_SITE_URL`）→ P0-A（三项 Secrets + 重跑 Deploy，确认不再 skip）→ P1-C（代码已修，部署后复验图片路由）→ P1-B（Vercel 项目选 Node 24.11.x）/ P1-A（导入已修，用临时 Preview 验证带 Sentry 的构建）→ P1-D / P1-E（GA 与部署通道收敛）→ P2 各项的线上核对。
 
 **部署后一次性线上核验**（全部在正式域执行，替换 `<域名>`）：
 
@@ -185,6 +184,7 @@ curl -sSL https://<域名>/zh-CN | grep -iE '<html|canonical|hreflang|<h1|og:ima
 curl -sSL https://<域名>/sitemap.xml | grep -i '<loc>' | head -5
 curl -sSL https://<域名>/robots.txt
 curl -sSL https://<域名>/llms.txt | head -5
+curl -sSI https://<域名>/llms.txt | grep -iE 'content-type|cache-control'  # 期望 text/plain；public, max-age=0, s-maxage=3600
 
 # 社交图（应 200 image/png，而非 302）
 curl -sSI https://<域名>/opengraph-image
@@ -192,10 +192,14 @@ curl -sSI https://<域名>/twitter-image
 
 # 安全头与缓存
 curl -sSI https://<域名>/ | grep -iE 'content-security-policy|x-frame-options|cache-control'
-curl -sSI https://<域名>/sw.js | grep -i 'cache-control'
+curl -sSI https://<域名>/sw.js | grep -i 'cache-control'                # 期望 must-revalidate
+curl -sSI https://<域名>/api/health | grep -i 'cache-control'          # 期望 no-store
 
-# 可选云同步（未配置时预期 503 not_configured）
-curl -sS -i 'https://<域名>/api/progress?code=test'
+# 可选云同步（同步码只放 POST 请求体；未配置时预期 503 not_configured）
+curl -sS -i -X POST https://<域名>/api/progress \
+  -H 'Content-Type: application/json' \
+  -d '{"code":"9f2c1a0b7d6e4f385a2b1c0d9e8f7a6b"}'
+# 旧 GET /api/progress?code=... 已关闭，仅返回 405 use_post
 ```
 
-**仍需外部输入才能继续的事项**：Vercel Token/Org/Project 三项 Secret 的**存在性确认**、平台环境变量清单、Node/Install/Build 三项设置、Blob store 与 Sentry 项目配置、是否启用 Git Integration、生产域解析目标。上述信息只要补齐，P0 两项即可在本机之外闭环；P1-C 与 P2-D 可先由代码侧独立修复。
+**仍需外部输入才能继续的事项**：Vercel Token/Org/Project 三项 Secret 的**存在性确认**、平台环境变量清单、Vercel 项目的 Node 24.11.x 设置（Install/Build 已在 `vercel.json` 固定）、Blob store 与 Sentry 项目配置、是否启用 Git Integration、生产域解析目标。上述信息只要补齐，P0 两项即可在本机之外闭环；P1-C 与 P2-D 的代码侧修复已完成，当前只待部署后复验。
