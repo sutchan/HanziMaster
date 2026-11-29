@@ -1,6 +1,6 @@
 # 部署指南
 
-> 文档版本：v5.2.61（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文描述项目的部署配置与上线流程。构建前的完整质量门禁见 [coding-standards.md](coding-standards.md) §11，发版与自动发布流程见 [git-workflow.md](git-workflow.md) §6 与 §6.1。
 
@@ -14,7 +14,7 @@
 共同约束：
 
 - **运行时**：Node.js `24.11.0`（`package.json` `engines.node` 精确锁定，与 `.nvmrc` 一致），pnpm `>= 11`（`packageManager: pnpm@11.24.0`）。Vercel 的 Node 版本是**项目设置**，`vercel.json` 不支持 `nodeVersion` 键；`prebuild` 的 `scripts/check-runtime.mjs` 会在构建最早期校验 Node 版本并给出可操作错误。
-- **包管理器**：项目强制 pnpm（`preinstall: npx only-allow pnpm`，`.npmrc` 设 `engine-strict` / `package-manager-strict`）。开发者侧命令一律 `pnpm`；仅 `edgeone.json` 内的 `npm run build` 是构建平台内部命令，见 §3。
+- **包管理器**：项目强制 pnpm（`preinstall: npx only-allow pnpm`，`.npmrc` 设 `engine-strict` / `package-manager-strict`）。开发者侧命令一律 `pnpm`；仅 `edgeone.json` 内的 `npm install -g pnpm@...` 与 `npm run build` 是构建平台内部命令，见 §3。
 - **环境变量**：核心页面运行**不需要任何环境变量**；生产建议配置 `NEXT_PUBLIC_SITE_URL`，可选启用 GA4 / Sentry / Vercel Blob 云同步（Blob 凭证用应用自有变量名 `BLOB_HANZI_STORE_ID` / `BLOB_HANZI_READ_WRITE_TOKEN`，完整清单见 [01-overview.md](01-overview.md) §7）。`.env.local` 仅供本地可选配置，不提交仓库。
 - **联网资源**：`next/font/google` 需访问 Google Fonts（Space Grotesk / Playfair Display / Noto Serif SC / JetBrains Mono）。离线/沙箱环境构建可能因字体下载失败，属环境限制而非代码缺陷，部署平台需允许该域名。
 - **安全响应头**：CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy` 由 `next.config.mjs` 的 `headers()` 统一注入到所有路由，**不要在平台配置里重复定义或覆盖**。
@@ -49,7 +49,7 @@
 1. 将代码推送到 Git 仓库（分支与合并规则见 [git-workflow.md](git-workflow.md)）。
 2. 在 https://vercel.com/new 导入仓库，Framework Preset 选 `Next.js`。
 3. 在项目设置中把 **Node.js Version 选 24.11.x**（`vercel.json` 无 `nodeVersion` 键）；Install / Build Command 由上方配置接管，Output Directory 保持 `.next`。
-4. 在 Environment Variables 配置 `NEXT_PUBLIC_SITE_URL=https://<正式域名>`（必填），可选 GA4 / Sentry / Blob 变量见 §7 与 `.env.example`。
+4. 在 Environment Variables 显式配置 `NEXT_PUBLIC_SITE_URL=https://<正式域名>`（生产构建必须解析到合法绝对 URL；未注入时走 §3 步骤 3 的兜底值，换域名必须显式配置），可选 GA4 / Sentry / Blob 变量见 §7 与 `.env.example`。
 5. 点击 Deploy；`prebuild` 会先校验 Node 版本，部署工作流还会用 `scripts/check-deploy-env.mjs --strict` 校验平台环境变量。
 6. 部署成功后在控制台绑定自定义域名（可选）。**如使用 `deploy.yml` 自动部署，请关闭 Vercel Git Integration**，避免同一 commit 双通道部署（P1-E）。
 
@@ -60,7 +60,7 @@
 | 配置项 | 值 | 说明 |
 |--------|-----|------|
 | `name` | `hanzi-master` | 应用名 |
-| `installCommand` | `npm install -g pnpm@11 && pnpm install` | 构建器先装 pnpm 再安装依赖；若直接用 `npm install` 会被项目 `preinstall` 的 only-allow 守卫拦截 |
+| `installCommand` | `npm install -g pnpm@11.24.0 && pnpm install` | 构建器先装与 `packageManager` 一致的 pnpm 再安装依赖；若直接用 `npm install` 会被项目 `preinstall` 的 only-allow 守卫拦截 |
 | `buildCommand` | `npm run build` | 构建平台内部命令，等价 `pnpm build`；此处是平台约定写法，开发者本地不得照抄 |
 | `nodeVersion` | `24.11.0` | 与 `.nvmrc` 一致 |
 | `headers` | `/_next/static/*` → `public, max-age=31536000, immutable` | 静态产物长期缓存 |
@@ -88,8 +88,8 @@ curl -sSI https://<your-domain>/learn | grep -i 'content-security-policy'
 ```
 
 - **验收口径**：三者均返回预期头；若页面响应出现两条不同 CSP，说明平台覆盖了 Next 注入值，需在控制台关闭平台侧的 CSP 覆写，保留 `next.config.mjs` 单一来源。
-- **线上核验结果（2026-11-20 18:18 UTC+8，P1-39 闭环）**：`https://hanzi.ewuse.com/zh-CN` 与 `/_next/static/*.css` 实测均返回六类头——`Content-Security-Policy`（present）、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy`（present）、`Cross-Origin-Opener-Policy: same-origin`；未见重复 CSP。原始样本见 `reports/online-audit.txt`（输出为 JSON 摘要，未落敏感 Cookie/Header）。
-- 当前生产域仍在跑旧构建，SEO / i18n 相关验收未通过，见 `docs/tasks.md` §6.2 与 P0-32。
+- **历史线上核验样本（2026-11-20 18:18 UTC+8，P1-39）**：当时 `https://hanzi.ewuse.com/zh-CN` 与 `/_next/static/*.css` 返回六类头——`Content-Security-Policy`（present）、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy`（present）、`Cross-Origin-Opener-Policy: same-origin`，未见重复 CSP。该样本属于旧构建，现有环境无法复核，不再作为验收依据；**复验后写入 `reports/`**：部署后重新执行上述 `curl`，将实际响应头、采样时间与结论落到 `reports/` 下的报告文件（gitignore，不提交），并在 PR 中说明。
+- 当前生产域仍在跑旧构建，SEO / i18n 相关验收未通过，见 [tasks.md](tasks.md) §2.1 P0-32。
 
 ## 4. 关于「静态托管」与 SPA 重写
 
@@ -121,24 +121,30 @@ GitHub Actions 工作流（`.github/workflows/`）一览：
 
 | 工作流 | 触发 | Job | 说明 |
 |--------|------|-----|------|
-| `ci.yml` | push / PR（`main`、`develop`）、手动 | `quality` / `coverage` / `e2e` | 全量质量门禁：lint、`tsc --noEmit`、单测、行数门禁、生产依赖审计、`pnpm build`、体积预算、i18n 与版本展示位校验；coverage 上传报告 artifact；e2e 含 a11y（Playwright + axe） |
+| `ci.yml` | push / PR（`main`、`develop`）、手动 | `quality` / `coverage` / `e2e` | `quality`：根目录清洁度、lint、`pnpm typecheck`、单测、行数与 CSP 一致性门禁、生产依赖审计、部署环境变量形状校验、`pnpm build`、体积预算、i18n / 版本展示位、OpenAPI、文档链接；`coverage` 跑 `pnpm test:run --coverage` 并上传报告；`e2e` 安装 Chromium 后跑 `pnpm test:e2e`（a11y，Playwright + axe）并上传报告 |
 | `deploy.yml` | push `main`、手动 | `vercel` | Vercel 生产部署；正式仓库缺 Secrets 直接失败，fork 才跳过；`vercel pull` 后执行 `check-deploy-env.mjs --strict`；Vercel CLI 钉版本 `66.5.0` |
 | `release.yml` | push tag `v*`、手动 | `release` | **自动发布 GitHub Releases**：校验 tag/版本一致 → 校验同 commit 的 CI 全 job 与 Deploy 结论 → 同名 Release 查重 → 取 `CHANGELOG.md` 对应小节为正文，规则见 [git-workflow.md](git-workflow.md) §6.1 |
 
-**自动发布规则**：推送 tag `vX.Y.Z` 后，仅当同一 commit 的 `ci.yml` 全部 job（`quality` / `coverage`）与 `deploy.yml` 均为绿色（**Deploy 必须真正 success，`skipped` 不再视为可发布**）、tag 与 `package.json` 版本一致、且同名 Release 不存在时，自动创建 GitHub Release——标题 `vX.Y.Z`，正文由 `scripts/extract-changelog.mjs` 从 `CHANGELOG.md` 抽取；任一门禁失败则不发布并在 Action 日志标注 `::error::` 原因。
+**自动发布规则**：推送 tag `vX.Y.Z` 后，仅当同一 commit 的 `ci.yml` 全部 job（`quality` / `coverage` / `e2e`）与 `deploy.yml` 均为绿色（**Deploy 必须真正 success，`skipped` 不再视为可发布**；正式仓库缺 Vercel Secrets 直接失败）、tag 与 `package.json` 版本一致、且同名 Release 不存在时，自动创建 GitHub Release——标题 `vX.Y.Z`，正文由 `scripts/extract-changelog.mjs` 从 `CHANGELOG.md` 抽取；任一门禁失败则不发布并在 Action 日志标注 `::error::` 原因。`release.yml` 权限为 `contents: write` + `actions: read`（后者用于查询 Actions 运行记录）。
 
 ## 7. 部署前检查清单
 
 - [ ] 代码已按 [git-workflow.md](git-workflow.md) 合并到目标分支，`CHANGELOG.md` 与版本号已同步
+- [ ] `pnpm check:root` 通过（仓库根目录无临时文件/产物散落）
 - [ ] `pnpm lint` 0 error / 0 warning
-- [ ] `pnpm exec tsc --noEmit` 0 error
+- [ ] `pnpm typecheck` 0 error
 - [ ] `pnpm test` 全部通过
 - [ ] `pnpm check:lines` 输出 `all <= 200`
+- [ ] `pnpm check:csp` 通过（`next.config.mjs` 与 `edgeone.json` 响应头 / CSP 一致）
 - [ ] `pnpm security:audit`（`pnpm audit --prod --audit-level=high`）无高危
 - [ ] `pnpm build` 成功（`prebuild` 运行时门禁通过）
+- [ ] `pnpm bundle:check` 体积预算通过
+- [ ] `pnpm i18n:lint` 与 `pnpm version:check` 通过
+- [ ] `pnpm openapi:lint` 与 `pnpm docs:links` 通过
+- [ ] `pnpm test:e2e` 通过（本地需先 `pnpm exec playwright install --with-deps chromium`；CI 的 e2e job 内置此步骤）
 - [ ] `node scripts/check-deploy-env.mjs --strict` 通过（平台侧由 `deploy.yml` 在 `vercel pull` 后自动执行）
 - [ ] 带 Sentry 变量的构建路径已在 Preview 验证（`SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` 同时设置时）
-- [ ] **生产环境变量 `NEXT_PUBLIC_SITE_URL=https://<正式域名>` 已在 Vercel / EdgeOne 控制台配置**（P0-30，必填；Vercel 在 Project Settings → Environment Variables，EdgeOne 在应用「环境变量」，见 §3 步骤 3。`.env.local` 不入库，平台构建读不到；漏配或非法会让生产构建直接失败，防止 canonical / hreflang / `sitemap.xml` / `robots.txt` 全指向 `http://localhost:3000`）
+- [ ] **生产环境变量 `NEXT_PUBLIC_SITE_URL=https://<正式域名>` 已在 Vercel / EdgeOne 控制台显式配置**（P0-30；Vercel 在 Project Settings → Environment Variables，EdgeOne 在应用「环境变量」，见 §3 步骤 3。`.env.local` 不入库，平台构建读不到；未注入时 `scripts/prepare-site-url.mjs` 会写兜底域名，显式配置的非法值会 fail-closed 阻断构建，防止 canonical / hreflang / `sitemap.xml` / `robots.txt` 全指向 `http://localhost:3000`）
 - [ ] 部署后 SEO/GEO 线上核验（下列 `curl` 均不得出现 `localhost`，`/zh-CN` 首屏 HTML 的 `lang` 与文案须为中文）：
   ```bash
   curl -sSL https://<正式域名>/zh-CN | grep -iE '<html|canonical|hreflang|<h1'
@@ -148,7 +154,7 @@ GitHub Actions 工作流（`.github/workflows/`）一览：
   ```
 - [ ] CI 全部工作流在目标 commit 上为绿色；打 Tag 后确认 `release.yml` 自动创建 Release 且正文与 `CHANGELOG.md` 一致
 - [ ] 生产页脚 `#footer-version` 显示 `vX.Y.Z · build yymmddhhmm`（10 位 build 编号；版本号来自 `package.json`，build 编号由 `next.config.mjs` 构建时注入，无需手工维护）
-- [ ] CSP 与 `X-Frame-Options` 等响应头在部署环境生效
+- [ ] CSP 与 `X-Frame-Options` 等响应头在部署环境生效（按 §3.1 复验，结果写入 `reports/`）
 - [ ] 11 语言切换、深色模式、Canvas 书写与发音在目标环境手工验证
 
 ## 8. 依赖升级与回滚策略（P2-12）
@@ -158,7 +164,7 @@ GitHub Actions 工作流（`.github/workflows/`）一览：
 **升级流程**：
 
 1. 建分支 `chore/deps-<包名>-<版本>`；用 `pnpm up <包名>@<精确版本> --save-exact` 修改 `package.json` 与 lockfile（禁止手改 lockfile）。
-2. 本地跑完整门禁：`pnpm lint`、`tsc --noEmit`、`pnpm test`、`pnpm check:lines`、`pnpm bundle:check`、`pnpm build`；升级 Next/React 时追加 `pnpm e2e`。
+2. 本地按 §7 跑完整门禁（`pnpm check:root` / `lint` / `typecheck` / `test` / `check:lines` / `check:csp` / `security:audit` / `build` / `bundle:check` / `i18n:lint` / `version:check` / `openapi:lint` / `docs:links`）；升级 Next/React 时追加 `pnpm test:e2e`。
 3. 按 git-workflow 规范 bump 一个 patch 版本、写 `CHANGELOG.md`（注明升级包与版本）后提 PR；CI 全绿方可合并。
 4. 生产部署后复核页脚 build 编号、控制台错误与体积预算。
 

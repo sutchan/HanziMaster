@@ -1,6 +1,6 @@
 # FAQ 与故障排除指南
 
-> 文档版本：v5.3.0（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
 本文按「用户问题 → 开发/本机问题 → 部署/线上问题」分栏，并提供**按症状检索**的速查表。背景见 [08-user-guide.md](08-user-guide.md)、[03-development.md](03-development.md)、[05-deployment.md](05-deployment.md)，未解决项见 [tasks.md](tasks.md)。
 
@@ -9,14 +9,14 @@
 | 症状 / 报错 | 最可能原因 | 跳转 |
 |------------|-----------|------|
 | 页面英文、切换语言后刷新又变回英文 | 偏好未写入或被隐私模式阻止 | [1.2](#12-语言与主题) |
-| 笔顺演示一直淡字、点击无反应 | chunk 加载失败（学习页有重试，书写弹窗旧版无重试） | [1.3](#13-笔顺与书写) |
+| 笔顺演示一直淡字、点击无反应 | chunk 加载失败；学习页与书写弹窗均有重试按钮（OPT-14 已完成） | [1.3](#13-笔顺与书写) |
 | 发音按钮没声音 | WebView 缺少 Web Speech API 或系统无语音包 | [1.4](#14-发音) |
 | 进度刷新后消失 | 隐私模式 / 站点数据被清理 / 多标签覆盖 | [1.5](#15-进度与数据) |
 | 云同步提示不可用 | 部署未配置 Blob 凭证（503） | [1.6](#16-云同步) |
 | `ERR_PNPM_IGNORED_BUILDS` | 本机 pnpm 忽略构建脚本 | [2.1](#21-本机工具链) |
 | `next build` 卡在字体下载 | 沙箱无法访问 `fonts.gstatic.com` | [2.2](#22-构建与字体) |
 | `[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED]` | IDE 安全护栏拦截 `.next` 批量清理 | [2.3](#23-ide-安全护栏) |
-| `NEXT_PUBLIC_SITE_URL must be a valid absolute http(s) URL` | 站点 URL 非法；未配置已有构建兜底 | [3.1](#31-构建环境变量) |
+| `NEXT_PUBLIC_SITE_URL must be a valid absolute http(s) URL` | 生产构建期 fail-closed 阻断；运行时缺失仅告警回退 `localhost` | [3.1](#31-构建环境变量) |
 | 页面出现两条不同 CSP | 平台覆盖了 Next 注入的安全头 | [3.2](#32-安全响应头) |
 | canonical / sitemap 出现 `localhost` | 生产站点 URL 曾漏配（历史事故） | [3.3](#33-seo--i18n-线上异常) |
 | 部署后 `/learn` 404 | 被当作纯静态站点托管，中间件未运行 | [3.4](#34-部署形态) |
@@ -85,6 +85,10 @@
 
 不是，全部手动。修改后需再次上传；设置、主题、语言与同步码已支持跨标签同步（OPT-08 已完成），自动同步与冲突解决仍未提供。
 
+**Q：上传返回 400 `empty_progress` / 413 `too_large` / 429 `rate_limited`，或下载返回 405 `use_post`？**
+
+400 表示本机没有可上传的进度；413 表示备份超过 4 MB，请清理历史记录后再导出；429 表示超过每同步码 30 次/分钟，按 `Retry-After: 60` 等待 60 秒；405 表示使用了已关闭的 GET 通道，必须改用 POST 且同步码只放请求体。完整状态码见 [04-api-reference.md](04-api-reference.md) §10.1。
+
 ## 2. 开发 / 本机问题
 
 ### 2.1 本机工具链
@@ -119,7 +123,7 @@
 
 **处置**：
 1. 在平台环境变量显式设置 `NEXT_PUBLIC_SITE_URL=https://<正式域名>`（结尾无斜杠）；写 `.env.local` 无效。
-2. 若平台确实无法配置，`pnpm build` 前置脚本 `scripts/prepare-site-url.mjs` 会在 `.env.production.local` 写入兜底 `https://hanzi.ewuse.com`（显式值优先、已配置不覆盖、文件不入库）。这保证构建可用，但换域名必须显式配置。
+2. 若平台确实无法配置，`pnpm build` 前置脚本 `scripts/prepare-site-url.mjs` 会在 `.env.production.local` 写入兜底 `https://hanzi.ewuse.com`（显式值优先、已配置不覆盖、文件不入库）。该兜底只保证本地构建可用；若前置未运行或仍无有效值，`next.config.mjs` 会在生产构建期 fail-closed 阻断。运行时缺失则只由 `getSiteUrlWarning()` 告警并回退 `http://localhost:3000`，不得当作线上配置正确。
 3. 不要用 `http://localhost` 或占位域名糊弄线上构建。
 
 ### 3.2 安全响应头
@@ -149,7 +153,7 @@ curl -sSI https://<正式域名>/ | grep -iE 'content-security-policy|x-frame-op
 
 ## 4. 仍未解决的已知问题
 
-见 [10-optimization-roadmap.md](10-optimization-roadmap.md) 与 [tasks.md](tasks.md)：P0-32 线上复验、P2-21 母语者审校、OPT-03 分布式限流、OPT-09 E2E CI 实跑、OPT-15 性能基线等。
+见 [10-optimization-roadmap.md](10-optimization-roadmap.md) 与 [tasks.md](tasks.md)：P0-32 线上复验、P2-21 母语者审校、OPT-03 分布式限流（内存 TTL sweep / maxKeys / 并发语义已完成，仅共享存储待外部凭证）、OPT-09 E2E CI 重跑。OPT-15 已于 v5.3.1 完成并归档，基线见 [seo-geo.md](seo-geo.md) §3.1；书写弹窗的笔顺加载失败重试也已随 OPT-14 完成，不再是未解决项。
 
 ## 5. 相关文档
 

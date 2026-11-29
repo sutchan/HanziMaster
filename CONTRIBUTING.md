@@ -25,7 +25,7 @@ pnpm dev
 
 1. 从 `develop` 创建分支：`feature/<描述>`、`fix/<描述>` 等；分支命名与例外见 [docs/git-workflow.md](docs/git-workflow.md) §1。
 2. 编码前阅读 [编码规范](docs/coding-standards.md)（命名、目录、i18n、设计 token、行数、版本同步）与 [API 参考](docs/04-api-reference.md)。
-3. 本地跑完 [质量门禁](docs/coding-standards.md) §11：类型检查、lint、单测、行数、安全审计、构建。
+3. 本地跑完 [质量门禁](docs/coding-standards.md) §11：`pnpm check:root` / `typecheck` / `lint` / `test` / `check:lines` / `check:csp` / `security:audit` / `build` / `bundle:check` / `i18n:lint` / `version:check` / `openapi:lint` / `docs:links`；页面或无障碍改动另跑 `pnpm test:e2e`（首次需安装 Chromium，CI 的 `e2e` job 已内置）。CI 为 `quality` / `coverage` / `e2e` 三个 job。
 4. 提交信息按 [提交规范](docs/commit-template.md) 书写，并在正文/页脚标注新版本号。
 5. 推送分支，按 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md) 发起 PR，完成 [代码审查流程](docs/git-workflow.md) §5 后由审查者合并。
 

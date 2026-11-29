@@ -1,8 +1,8 @@
 # 用户操作指南
 
-> 文档版本：v5.2.61（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
-本文面向**最终用户**，说明如何第一次使用、完成一次完整学习闭环、管理进度与偏好。开发者接口见 [04-api-reference.md](04-api-reference.md)，故障处理见 [09-faq-troubleshooting.md](09-faq-troubleshooting.md)。界面截图位于 `docs/assets/screenshots/`（`home-light.png` / `home-dark.png` / `learn.png` / `practice.png`；部分截图为历史版本，界面以当前实现为准）。
+本文面向**最终用户**，说明如何第一次使用、完成一次完整学习闭环、管理进度与偏好。开发者接口见 [04-api-reference.md](04-api-reference.md)，故障处理见 [09-faq-troubleshooting.md](09-faq-troubleshooting.md)。界面截图位于 `docs/assets/screenshots/`（`home-light.png` / `home-dark.png` / `learn.png` / `practice.png`，4 张均已在 v5.3.0 重截为 1280×720 PNG；界面以当前实现为准）。
 
 ## 1. 开始之前
 
@@ -18,7 +18,7 @@ HanziMaster 汉字大师是一个**纯前端、本地优先**的汉字书写学�
 |---------|---------|-----------|-----------|
 | 本机用户 | 打开页面即可 | 学习 12 个汉字、书写练习、测验、查看本机进度、修改主题/语言/设置 | 无法读取其它浏览器或设备的进度 |
 | 同步码持有者 | 在设置面板生成或拿到他人同步码 | 通过 POST `/api/progress` 读取/覆盖对应云端备份 | 无法区分是谁操作；无法撤销他人持有的码 |
-| 站点管理员 | 部署环境变量的持有者 | 配置 Blob 凭证 GA4 / Sentry / 正式域名 | 不接触用户学习记录（应用不上传学习明细） |
+| 站点管理员 | 部署环境变量的持有者 | 配置 Blob 凭证（`BLOB_HANZI_STORE_ID` / `BLOB_HANZI_READ_WRITE_TOKEN`，兼容 SDK 默认名）、GA4、Sentry 与正式域名 `NEXT_PUBLIC_SITE_URL` | 不接触用户学习记录（应用不上传学习明细）；生产漏配或非法站点 URL 会在构建期被阻断 |
 
 > **安全提示**：同步码是 32 位小写十六进制字符串，等同于密码。任何持有者都可读取或覆盖备份；请仅在可信设备间传递，不要公开分享。同步码只经 POST 请求体发送，不会出现在 URL 或访问日志中。
 
@@ -183,6 +183,8 @@ sequenceDiagram
 3. 点击「上传」把**当前本机进度**写入云端；本机无进度时上传会被拒绝。
 4. 在另一设备输入同一同步码，点击「下载」写回进度。
 5. 同步是**纯手动**操作，不会自动后台同步；修改后请记得重新上传。
+
+> 限制：备份上限 4 MB；每个同步码 30 次/分钟（多实例部署阈值按实例数放大）；空进度会被服务端拒绝（400 `empty_progress`）。同步码只经 POST 请求体发送，旧 GET 通道已关闭（405 `use_post`），错误码详见 [04-api-reference.md](04-api-reference.md) §10.1。
 
 ### 6.4 重置进度
 

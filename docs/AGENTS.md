@@ -1,7 +1,7 @@
 <!-- OPENSPEC:START -->
 # OpenSpec Instructions
 
-> 文档版本：v5.2.51（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 Instructions for AI coding assistants working in this project.
 
@@ -29,9 +29,10 @@ Instructions for AI coding assistants working in this project.
 4. **版本号规则**：任意修改 bump 最小版本（patch ≥ +1）。同步 `package.json` version、`metadata.json` name/version、`README` / `README_EN` 标题与页脚、`CHANGELOG.md` 新小节、本次改动源码的头注释与文档版本戳。未改动文件不批量刷写；11 语言 `footer.copyright` 用 `{{versionLabel}}` 插值，无需改动；不存在 `common.appVersion`。
 5. **设计令牌单一来源**：`globals.css @theme`（语义 token）+ `styles/theme-colors.css`（扩展色阶/阴影）+ `styles/utilities.css`（动画工具类）；`tailwind.config.ts` 已删除。禁止内联色值、`rounded-[Npx]` 任意值、`transition-all`。
 6. **i18n 类型安全**：`t()` 键受 `TranslationKey` 约束，新增键同步 11 语言包，`i18n.test.ts` 校验叶子键一致。
-7. **质量门禁**：类型检查 / lint / 单测 / 行数 / 安全审计 / 构建全绿。本机用 `node node_modules/typescript/bin/tsc --noEmit`、`node node_modules/vitest/vitest.mjs run`、`node scripts/run-tests.mjs` 等 Node 直跑命令绕过 pnpm deps 状态检查，详见 `coding-standards.md` §11。
+7. **质量门禁**：根目录清洁度 / 类型检查 / lint / 单测 / 行数 / CSP / 安全审计 / 构建与体积 / i18n / 版本展示位 / OpenAPI / 文档链接全绿，页面或无障碍改动另跑 E2E；CI 为 `quality` / `coverage` / `e2e` 三个 job。本机用 `node node_modules/typescript/bin/tsc --noEmit`、`node node_modules/vitest/vitest.mjs run`、`node scripts/run-tests.mjs` 等 Node 直跑命令绕过 pnpm deps 状态检查，详见 `coding-standards.md` §11。
 8. **任务来源**：新增/跟踪任务只写 `tasks.md`，完成后移入 `tasks-done.md`；不得在规范文档、代码注释或对齐清单中维护待办。
 9. **历史记录不篡改**：`CHANGELOG.md` 历史条目、归档文档中的 `openspec/` 路径与旧版本号保留原文，不批量替换，也不判定为断链。
+10. **临时文件目录**：只用 `tmp/`（一次性脚本与探针）、`cache/`（可再生缓存与覆盖率）、`log/`（运行日志）、`reports/`（核验产物与 Release 说明）四类受管目录——**不存在 `.tmp/`**；仓库根由 `pnpm check:root` 门禁拦截散落文件，会话结束清理 `tmp/`。
 
 ## 决策流程
 

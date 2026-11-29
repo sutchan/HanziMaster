@@ -1,6 +1,6 @@
 # SEO / GEO 量化目标与验证
 
-> 文档版本：v5.3.1（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 > 本文是**可量化指标与验证方式**的单一来源；实现细节见 `docs/04-api-reference.md`，未完成项见 `docs/tasks.md`。
 
 ## 1. 指标与目标
@@ -18,9 +18,11 @@
 | 元数据 | 客户端切语言 | title / description / OG / Twitter / JSON-LD 与服务端一致 | `clientMetadataPatch` + `buildStructuredDataGraph` 单测 | 11 语言 |
 | 性能 | LCP / CLS / INP | LCP ≤ 2.5s、CLS ≤ 0.1、INP ≤ 200ms | Lighthouse / CrUX 实测（见 §3） | 桌面 + 移动 |
 | 性能 | Lighthouse 评分 | SEO ≥ 95、Performance ≥ 90 | Lighthouse 实测（见 §3） | 桌面 + 移动 |
-| 性能 | 资源预算 | 总 chunk ≤ 1500 KB、单 chunk ≤ 500 KB | `pnpm bundle:check` | 构建产物 |
+| 性能 | 资源预算 | 首屏 JS ≤ 400 KB（gzip）、字体 ≤ 250 KB（woff2 原始体积）、总 JS ≤ 1500 KB（gzip）、单 chunk ≤ 500 KB（gzip） | `pnpm bundle:check`（`scripts/check-bundle-size.mjs`） | 构建产物 |
 
 > 未实测的 CWV / Lighthouse 分数不写入文档，避免把目标值误当现状；按 §3 采集后写入 `reports/`（gitignore）。
+
+> 体积口径以 `scripts/check-bundle-size.mjs` 为准：JS 按 gzip、字体按 woff2 原始体积；首屏 chunk 从 `app-build-manifest.json` / `build-manifest.json` 收集，清单缺失时该项明确跳过而非按 0 KB 放行。
 
 ## 2. 可自动验证命令
 
@@ -56,10 +58,10 @@ PERF_URL=http://127.0.0.1:3000/en/ node scripts/measure-web-vitals.mjs
 | 桌面 | 1460ms / 0 / `h1` | 1260ms / 0 / `h1` | LCP ≤ 2.5s、CLS ≤ 0.1，达标 |
 | 移动 | 9736ms / 0 / `p` | 12164ms / 0 / `p` | CLS 达标；LCP 未达标 |
 
-> 未达标口径：移动端 LCP 元素为首屏正文 `<p>`，采集时采用慢速网络 + 4× CPU 降速；在该口径下 LCP 显著高于 2.5s，需后续专项性能剖析。CLS 两次均为 0，说明首帧无可见布局抖动。本表为本地生产构建实测，非线上 CrUX 数据。
+> 本表是 OPT-15 的验收基线，已在 v5.3.1 完成并归档（见 `docs/tasks-done.md`）；未达标口径：移动端 LCP 元素为首屏正文 `<p>`，采集时采用慢速网络 + 4× CPU 降速；在该口径下 LCP 显著高于 2.5s，需后续专项性能剖析。CLS 两次均为 0，说明首帧无可见布局抖动。本表为本地生产构建实测，非线上 CrUX 数据。
 
 ## 4. 当前边界
 
-- **P0-32（平台侧）**：生产域若未配置 `NEXT_PUBLIC_SITE_URL`，canonical / hreflang / sitemap 会回退 `localhost`。代码已 fail-closed 告警，需部署后按本节步骤复验。
+- **P0-32（平台侧）**：生产域若未配置 `NEXT_PUBLIC_SITE_URL`，构建期由 `next.config.mjs` fail-closed 阻断（`pnpm build` 前置脚本可写 `.env.production.local` 兜底）；运行时缺失仅由 `getSiteUrlWarning()` 告警并回退 `localhost`，canonical / hreflang / sitemap 会随之指向本地。线上状态仍需按本节步骤复验。
 - 面包屑 UI 使用品牌名作为首页锚文本，JSON-LD 与 UI 共用 `pageTitle` 映射，避免两处文案漂移。
-- `llms.txt` 已从静态 `public/` 文件改为 Route Handler，域名始终从 `SITE_URL` 派生。
+- `llms.txt` 已从静态 `public/` 文件改为 `src/app/llms.txt/route.ts` Route Handler（`dynamic = 'force-static'`），域名始终从 `SITE_URL` 派生，缓存头为 `public, max-age=0, s-maxage=3600`（`/api/*` 为 `no-store`）。

@@ -1,13 +1,13 @@
 # 国际化译文审校清单
 
-> 文档版本：v5.2.51（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 > 适用：新增 / 修改任意语言词条时，提交 PR 前逐项自查。
 
 ## 1. 自动化门禁（必须全绿）
 
 | 检查 | 命令 | 覆盖 |
 |------|------|------|
-| 语言清单与扩展模块 | `pnpm i18n:lint` | 11 语言文件齐全、`site.ts` 常量同步、9 个扩展模块齐全（a11y / cloud / geo / legal / meanings / progress / pwa / seo / settings）、**占位符集合一致**、**UI 文案 ≤160 字符** |
+| 语言清单与扩展模块 | `pnpm i18n:lint` | 11 语言文件齐全、`site.ts` 常量同步、11 个扩展模块齐全（a11y / cloud / geo / legal / meanings / privacy / progress / pwa / quiz / seo / settings）、**占位符集合一致**、**UI 文案 ≤160 字符** |
 | 叶子键一致性 | `pnpm test` | `src/lib/__tests__/i18n.test.ts`：任意语言缺键 / 多键即失败 |
 | 站点常量一致性 | `pnpm test` | `src/lib/__tests__/site.test.ts` |
 
@@ -28,7 +28,7 @@
 
 1. 在 `src/lib/site.ts` 的 `SUPPORTED_LOCALES` 与 `src/lib/i18n/index.ts` 的 `translations` 中登记。
 2. 新建 `src/lib/i18n/translations/<locale>.ts`，键与 `en.ts` 完全对齐。
-3. 为 6 个扩展模块（`legal` / `a11y` / `meanings` / `settings` / `pwa` / `progress`）补齐该语言条目。
+3. 为 11 个扩展模块（`a11y` / `cloud` / `geo` / `legal` / `meanings` / `privacy` / `progress` / `pwa` / `quiz` / `seo` / `settings`）补齐该语言条目（per-language 片段在 `extensions/by-locale/<locale>.ts`）。
 4. 更新 `src/lib/i18n/load-translations.ts` 的动态 loader、`localeNames`（语言切换器）与 README 语言徽章。
 5. 跑第 1 节全部门禁，并在 RTL（若适用）与移动端窄屏下人工复核。
 

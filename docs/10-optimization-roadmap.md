@@ -1,13 +1,13 @@
 # 优化建议与未来展望
 
-> 文档版本：v5.3.0（与项目版本同步，权威版本见 `package.json`）
-> 评估基准：v5.3.0 源码；维度：代码实现 / 架构设计 / 性能 / 用户体验
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
+> 评估基准：v5.3.3 源码（本轮文档版本 v5.3.4）；维度：代码实现 / 架构设计 / 性能 / 用户体验
 
-本文记录**经源码核验的优化建议及当前状态**。每条包含：问题背景、具体实施方案（含技术选型与步骤）、预期效果（量化优先）、实施优先级。任务化追踪见 [tasks.md](tasks.md)，已完成项见 [tasks-done.md](tasks-done.md)。**状态列于 2026-11-27 复核；已完成项的正文保留为决策依据，不再视为待办。** 量化值为基于文件体积与代码路径的估算，最终以构建产物与 Lighthouse 实测为准。
+本文记录**经源码核验的优化建议及当前状态**。每条包含：问题背景、具体实施方案（含技术选型与步骤）、预期效果（量化优先）、实施优先级。任务化追踪见 [tasks.md](tasks.md)，已完成项见 [tasks-done.md](tasks-done.md)。**状态列于 2026-11-29 复核；已完成项的正文保留为决策依据，不再视为待办。** 量化值为基于文件体积与代码路径的估算，最终以构建产物与 Lighthouse 实测为准。
 
 ## 1. 汇总索引
 
-| ID | 维度 | 问题摘要 | 优先级 | 状态（2026-11-27） | 责任人 | 计划时间 |
+| ID | 维度 | 问题摘要 | 优先级 | 状态（2026-11-29） | 责任人 | 计划时间 |
 |----|------|---------|--------|-------------------|-------|---------|
 | OPT-01 | 性能/UX | CJK 字体只载 latin 子集、4 字重预载 | **P0** | ✅ 已完成并归档 | 前端维护者（待指派） | 2026-12-05 |
 | OPT-02 | 性能 | i18n 扩展词典全语言静态入主包 | **P0** | ✅ 已完成并归档 | 前端维护者（待指派） | 2026-12-05 |
@@ -23,7 +23,7 @@
 | OPT-12 | 架构 | API 错误码在路由/服务端/客户端三处定义 | P2 | ✅ 已完成并归档 | 全栈（待指派） | 2027-01-09 |
 | OPT-13 | UX | RTL 物理属性与方向键硬编码 | P2 | ✅ 已完成并归档 | 前端维护者（待指派） | 2027-01-09 |
 | OPT-14 | UX | 书写弹窗笔顺加载失败静默空态 | P2 | ✅ 已完成并归档 | 前端维护者（待指派） | 2027-01-09 |
-| OPT-15 | 性能/UX | 首页 Hero 完全 CSR，LCP 依赖 hydration | P3 | 🟡 部分完成：首帧完成，LCP/CLS 基线待记录 | 前端维护者（待指派） | 2027-01-23 |
+| OPT-15 | 性能/UX | 首页 Hero 完全 CSR，LCP 依赖 hydration | P3 | ✅ 已完成并归档（v5.3.1）；基线见 [seo-geo.md](seo-geo.md) §3.1，移动端 LCP 未达标另需专项剖析 | 前端维护者（待指派） | 2027-01-23 |
 | OPT-16 | UX | 深色模式 FOUC（首访闪烁） | P1 | ✅ 已完成并归档（与 P1-45 重复登记） | 前端维护者（待指派） | 2026-12-26 |
 | OPT-17 | 合规 | GA4 同意撤回后未即时停止采集 | P1 | ✅ 已完成并归档（与 P1-46 重复登记） | 前端/合规（待指派） | 2026-12-26 |
 | OPT-18 | UX | 测验重进时旧结果/计时器未复位 | P2 | ✅ 已完成并归档（与 P2-27 重复登记） | 前端维护者（待指派） | 2027-01-09 |
@@ -48,8 +48,8 @@
 
 ### OPT-03 · 云同步限流无淘汰、无分布式语义
 
-- **问题背景**：`src/lib/cloud-sync-server.ts:18-32` 用 `const buckets = new Map()`，`WINDOW_MS=60_000`、`MAX_REQUESTS=30`，无 TTL/delete；Serverless 多实例各自计数，实际阈值为 30×实例数；同步码为 32 位 hex，攻击者可用随机合法码无限灌入 Map。
-- **实施方案**：① 抽象 `RateLimiter` 接口 `allow(key): boolean`；② 生产注入 Redis / Upstash / EdgeOne KV 的 `INCR + EXPIRE` 滑动窗口；③ 本地保留内存实现并加每 5 分钟 sweep 清理过期桶作为 fallback；④ 复用现有单测并补并发/TTL 用例。
+- **问题背景**：历史基线中 `src/lib/cloud-sync-server.ts` 用裸 `Map` 计数（`WINDOW_MS=60_000`、`MAX_REQUESTS=30`），无 TTL/delete；现状是 `src/lib/rate-limiter.ts` 已提供 `InMemoryRateLimiter`（TTL sweep、maxKeys 淘汰、同步 `allow` 的并发语义），但默认内存实现只在单实例内有效，Serverless 多实例阈值仍为 30×实例数；`setRateLimiter()` 仅为注入点，尚无共享存储适配器。
+- **实施方案**：① 已抽象 `RateLimiter` 接口 `allow(key): boolean`；② 生产注入 Redis / Upstash / EdgeOne KV 的 `INCR + EXPIRE` 滑动窗口（外部凭证，尚未完成）；③ 内存实现已具备 5 分钟 sweep / TTL 惰性清理 / maxKeys 上限，作为本地 fallback；④ 并发 / 过期 / 淘汰单测已通过。
 - **预期效果**：多实例下阈值收敛为 30 req/min/码；常驻内存不再单调增长（10 万码约 6 MB → 有上限）。
 - **优先级**：P0 · 后端/平台（待指派） · 2026-12-12
 
@@ -129,7 +129,7 @@
 
 ### OPT-12 · API 错误码三处定义
 
-- **背景**：`api/progress/route.ts:13-17,25,31,50`、`cloud-sync-server.ts:69-82`、`cloud-sync-controls.tsx:63-64,81-82,99-100` 各自定义错误码；`not_configured` / `invalid_json` / `use_post` 缺正式消息映射，客户端按 `err.message` 字符串比较。
+- **背景**：历史基线的 `api/progress/route.ts`、`cloud-sync-server.ts`、`cloud-sync-controls.tsx` 曾各自定义错误码，`not_configured` / `invalid_json` / `use_post` 缺正式消息映射。现状已由 `src/lib/api-errors.ts` 单一来源维护 status / messageKey / fallbackMessage（`use_post` = 405 且消息为 `Use POST for cloud sync requests`，`empty_progress` = 400，`empty_backup` / `read_failed` / `write_failed` = 502）；OPT-12 已完成并归档。
 - **方案**：建 `src/lib/api-errors.ts`：`type SyncErrorCode` 联合类型 + `SYNC_ERRORS` 映射 `{ code → status / messageKey }`；路由与服务端共同引用，客户端按 `response.json().error` 分支并走 i18n key；加「所有服务端码都有映射」单测。
 - **预期效果**：缺映射码归零；新增错误码从改三处降为改一处。
 - **优先级**：P2 · 2027-01-09
@@ -158,6 +158,8 @@
 ## 5. P3：长期 / 可选
 
 ### OPT-15 · 首页 Hero 完全 CSR
+
+> 已于 v5.3.1 完成并归档；性能基线见 [seo-geo.md](seo-geo.md) §3.1（桌面达标，移动端节流 LCP 未达标）。以下保留原方案作为决策依据，不再视为待办。
 
 - **背景**：`src/app/page.tsx:5-6` 虽是 RSC 但直接渲染 `'use client'` 的 `HomePage`；`home-page.tsx:2,13-24,61` 的 StrokeOrderDemo 用 `dynamic(..., { ssr:false })`，首屏唯一记忆点不在 SSR HTML 中，需等 hydrate 后才发起 chunk 请求。12 个字的数据总量仅约 12 KB。
 - **方案**：首页演示改为 RSC 直接输出静态首帧 `<svg>`（数据内联，去掉 `ssr:false`），仅在点击「播放」时动态 import 动画逻辑；`/learn` 详情同样预渲染字形轮廓；用 Lighthouse/Playwright 记录 LCP 与 CLS 基线。

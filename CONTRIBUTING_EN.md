@@ -25,7 +25,7 @@ pnpm dev
 
 1. Branch from `develop`: `feature/<desc>` or `fix/<desc>`. Naming and exceptions: [docs/git-workflow.md](docs/git-workflow.md) §1.
 2. Read the [coding standards](docs/coding-standards.md) (naming, layout, i18n, design tokens, line limit, version sync) and the [API reference](docs/04-api-reference.md).
-3. Run all [quality gates](docs/coding-standards.md) §11: type check, lint, unit tests, line count, security audit, build.
+3. Run all [quality gates](docs/coding-standards.md) §11: `pnpm check:root` / `typecheck` / `lint` / `test` / `check:lines` / `check:csp` / `security:audit` / `build` / `bundle:check` / `i18n:lint` / `version:check` / `openapi:lint` / `docs:links`; run `pnpm test:e2e` for page or accessibility changes (install Chromium once locally; the CI `e2e` job does this automatically). CI has three jobs: `quality` / `coverage` / `e2e`.
 4. Write commits per the [commit convention](docs/commit-template.md), including the new version number in the body/footer.
 5. Push the branch, open a PR using the [PR template](.github/PULL_REQUEST_TEMPLATE.md), and complete the [code review flow](docs/git-workflow.md) §5 before a reviewer merges it.
 

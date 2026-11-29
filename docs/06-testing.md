@@ -1,6 +1,6 @@
 # 测试规范
 
-> 文档版本：v5.2.58（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文描述项目**当前真实**的测试基础设施与编写规范。质量门禁的定义与完整命令表见 [coding-standards.md](coding-standards.md) §11；未完成的测试改进任务见 [tasks.md](tasks.md)。
 
@@ -8,14 +8,15 @@
 
 | 组件 | 版本 / 配置 | 说明 |
 |------|------------|------|
-| Vitest | `^3.2.4` | 单元测试运行器 |
+| Vitest | `5.1.1`（与 `@vitest/coverage-v8` 同版本，精确锁定） | 单元测试运行器 |
 | 环境 | `jsdom`（`vitest.config.ts`） | 组件与 DOM 相关测试 |
 | 全局 API | `globals: true` | 可直接使用 `describe` / `it` / `expect` / `vi` |
 | 别名 | `@` → `src` | 与 `tsconfig.json` 一致 |
 | 匹配范围 | `src/**/*.test.{ts,tsx}` | 就近放在所属模块 `__tests__/` |
 | 初始化 | `./vitest.setup.ts` | 内存 Storage 兜底 |
-| Testing Library | `@testing-library/react ^16.3.3`、`jest-dom ^7.0.1`、`user-event ^14.6.8` | 组件与交互测试 |
-| jsdom | `^30.1.3` | DOM 环境 |
+| Testing Library | `@testing-library/react 16.3.3`、`@testing-library/jest-dom 7.0.1`、`@testing-library/user-event 14.6.8`（均为精确版本） | 组件与交互测试 |
+| jsdom | `30.1.3`（精确锁定） | DOM 环境 |
+| Playwright | `@playwright/test 1.65.1`、`@axe-core/playwright 4.14.0` | E2E 与无障碍扫描 |
 
 > **不使用 Jest**。历史上本文曾包含 Jest 接入蓝图与 `jest.fn()` 示例，均已废弃；Mock 用 Vitest 的 `vi.fn()` / `vi.spyOn()`。
 
@@ -23,7 +24,7 @@
 
 ## 2. 当前测试清单
 
-`src/` 下共 **36 个测试文件**（最近一次实测 192 用例全通过；用例数随开发变化，以 `pnpm test` 输出为准，文档不维护具体数字）：
+`src/` 下共 **62 个单测文件**（2026-11-29 实查；用例数随开发变化，以 `pnpm test` 输出为准，文档不维护具体数字）。另有 `e2e/a11y.spec.ts` 一个端到端文件（详见 §6）：
 
 | 分组 | 文件 | 覆盖内容 |
 |------|------|---------|
@@ -44,7 +45,7 @@
 | `pnpm test:watch` | 监听模式 |
 | `pnpm test:run` | 包装器 `scripts/run-tests.mjs`，日志写 `log/test-out.log`，透传 `--coverage` |
 | `pnpm test:run --coverage` | 带覆盖率运行，报告写 `cache/coverage/`（text / json-summary / html） |
-| `pnpm test:e2e` / `pnpm e2e` | Playwright 端到端测试（当前仅 `e2e/a11y.spec.ts`，10 条用例） |
+| `pnpm test:e2e` / `pnpm e2e` | Playwright 端到端测试（当前仅 `e2e/a11y.spec.ts`，10 条用例：3 条 axe 路径参数化 + 7 条独立用例） |
 | `pnpm e2e:ui` | E2E 可视化调试模式 |
 | `pnpm check:lines` | 源码行数门禁，与测试无关的独立门禁 |
 
@@ -56,7 +57,7 @@
 
 - 命名：`<被测文件>.test.ts`（纯逻辑）或 `<被测文件>.test.tsx`（组件/hook）。
 - 位置：被测模块同级的 `__tests__/` 目录，例如 `src/lib/__tests__/`、`src/hooks/__tests__/`、`src/components/state/__tests__/`。
-- 不新建独立的顶层 `test/` 目录；不在仓库根生成测试产物，统一写 `reports/`（已被 `.gitignore` 忽略）；调试用的临时脚本 / 探针写 `.tmp/`（唯一固定临时子目录，用完即删）。
+- 不新建独立的顶层 `test/` 目录；不在仓库根生成测试产物：报告统一写 `reports/`、覆盖率写 `cache/coverage/`、日志写 `log/`（均被 `.gitignore` 忽略）；调试用的一次性脚本 / 探针写 `tmp/`（四类受管临时目录之一，会话结束用 `pnpm clean:tmp` 清理，不存在 `.tmp/`）。
 - 测试文件同样遵守单文件 ≤ 200 行规则。
 
 ## 5. 编写规范
@@ -119,7 +120,7 @@ E2E 已接入，配置在 `playwright.config.ts`，测试在 `e2e/`：
 | webServer | CI 用 `pnpm start --port <port>`（已构建产物）；本地用 `next dev`；本地默认复用已有服务 | CI 由 `pnpm build` 先产出构建结果 |
 | 重试 / 产物 | CI 中 retries 1、trace on-first-retry、失败截图 | 本地 retries 0 |
 
-> E2E 运行前需安装浏览器：`pnpm exec playwright install --with-deps chromium`（CI 已内置此步骤）。E2E 不计入覆盖率统计口径。
+> E2E 运行前需安装浏览器：`pnpm exec playwright install --with-deps chromium`（CI 的 `e2e` job 内置此步骤：安装 Chromium → `pnpm build` → `pnpm test:e2e`，并上传 `playwright-report/`）。E2E 不计入覆盖率统计口径；`pnpm format` 不覆盖 `e2e/**`。
 
 ## 7. 覆盖要求（阈值已生效）
 
@@ -132,7 +133,7 @@ E2E 已接入，配置在 `playwright.config.ts`，测试在 `e2e/`：
 | 函数 Functions | ≥ 80% |
 | 行 Lines | ≥ 80% |
 
-统计口径为逻辑层（以 `vitest.config.ts` 的 `coverage.include` 为准，含 `src/lib/**/*.ts`、`src/hooks/**/*.ts`、`src/components/state|ui/**`、`writing-canvas-*.ts`），页面 JSX、静态文案（`translations/`）与数据表（`characters*` / `stroke-order-data`）不计入。历史快照（v5.2.37）：93.88% 行 / 93.88% 语句 / 91.8% 函数 / 94.65% 分支（24 文件 / 137 用例全通过）；当前规模以 §2 与 `pnpm test` 输出为准。
+统计口径为逻辑层（以 `vitest.config.ts` 的 `coverage.include` 为准，含 `src/lib/**/*.ts`、`src/hooks/**/*.ts`、`src/components/state/**/*.tsx`、`src/components/ui/**/*.tsx`、`src/components/practice/writing-canvas-utils.ts`），页面 JSX、静态文案（`translations/`）与数据表（`characters*` / `stroke-order-data`）不计入。历史快照（v5.2.37，旧规模）：93.88% 行 / 93.88% 语句 / 91.8% 函数 / 94.65% 分支（24 文件 / 137 用例全通过）；当前规模以 §2 与 `pnpm test` 输出为准。
 
 新功能须带对应测试；纯逻辑优先单测，交互路径优先集成测试；不追求对实现细节的覆盖率，重点覆盖边界条件与真实数据。
 

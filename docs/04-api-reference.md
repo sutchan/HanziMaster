@@ -1,6 +1,6 @@
 # API 参考
 
-> 文档版本：v5.3.0（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（本轮统一文档版本；版本权威源为 `package.json`，当前 5.3.3）
 
 本文列出应用内部**公开模块与组件的真实签名**。类型与导出以源码为准；本文只做稳定契约说明，不逐字复制实现。设计 token 完整色板见 [07-design-prototype.md](07-design-prototype.md)，编码用法见 [coding-standards.md](coding-standards.md)。
 
@@ -12,6 +12,8 @@
 | `src/app/page.tsx` / `learn/page.tsx` / `practice/page.tsx` | Client | 默认导出页面组件 |
 | `src/app/privacy/page.tsx` / `terms/page.tsx` | Server | 法律条款静态页（文案取 `src/content/`） |
 | `src/app/api/health/route.ts` | Server | `GET` 健康检查（见 §10） |
+| `src/app/api/progress/route.ts` | Server | `POST` 云同步读写；`GET` 返回 405 `use_post`（见 §10） |
+| `src/app/llms.txt/route.ts` | Server | `GET` GEO 事实摘要，`force-static`（见 §10） |
 | `src/app/manifest.ts` / `robots.ts` / `sitemap.ts` | Server | PWA manifest、robots、sitemap 生成 |
 | `src/app/global-error.tsx`、`learn/error.tsx`、`practice/error.tsx` | Client | 根级 / 路由级错误兜底 |
 | `src/components/locale-provider.tsx` | Client | `LocaleProvider`、`useLocale`、`useTranslation` |
@@ -153,7 +155,7 @@ export function Example() {
 
 > `home` 域中保留 `aiInsights*` / `etymology*` / `adaptive*` / `aiBadge` 等历史键名，首页仍有引用；它们只是文案键，不代表项目存在 AI 后端或 Gemini 依赖。
 
-> SEO/GEO 扩展（`seo` / `geo`）位于 `src/lib/i18n/translations/extensions/`，不写进 11 个语言基准包以维持单文件 ≤200 行；`scripts/i18n-lint.mjs` 校验 11 语言覆盖。服务端 `generateMetadata` 只读 `seoByLocale`，`src/app/llms.txt/route.ts` 动态生成与 UI / JSON-LD 一致的双语事实摘要（域名从 `SITE_URL` 派生），`structured-data.tsx` 的 `FAQPage` 与首页 FAQ 共用 `geoByLocale`。
+> SEO/GEO 扩展（`seo` / `geo`）位于 `src/lib/i18n/translations/extensions/`，不写进 11 个语言基准包以维持单文件 ≤200 行；`scripts/i18n-lint.mjs` 校验 11 语言覆盖。服务端 `generateMetadata` 只读 `seoByLocale`，`src/app/llms.txt/route.ts` 是 Route Handler（`dynamic = 'force-static'`），生成与 UI / JSON-LD 一致的双语事实摘要（域名从 `SITE_URL` 派生），响应头为 `Cache-Control: public, max-age=0, s-maxage=3600`（不同于 `/api/*` 的 `no-store`），`structured-data.tsx` 的 `FAQPage` 与首页 FAQ 共用 `geoByLocale`。
 
 ## 9. 工具模块 API
 
@@ -180,7 +182,7 @@ export function Example() {
 | `/api/progress` | `GET` | `405 use_post`（旧 `?code=` 通道已永久关闭） | — |
 | `/llms.txt` | `GET` | `200 text/plain`（GEO 事实摘要，静态生成） | 无 |
 
-`/api/progress` 请求体为 `{ code, backup? }`：`code` 是 32 位小写十六进制同步码；**省略 `backup` 表示读取，携带非空字符串表示写入**。`backup` 必须是 `createProgressBackup()` 返回的 **JSON 字符串**，不是对象。未配置 `BLOB_HANZI_READ_WRITE_TOKEN` / `BLOB_HANZI_STORE_ID` 时返回 `503 not_configured`，客户端降级为纯 localStorage。无用户账户，同步码即凭证（等同于密码），须保密。
+`/api/progress` 请求体为 `{ code, backup? }`：`code` 是 32 位小写十六进制同步码；**省略 `backup` 表示读取，携带非空字符串表示写入**。`backup` 必须是 `createProgressBackup()` 返回的 **JSON 字符串**，不是对象，上限 4 MB（`MAX_BACKUP_BYTES`）。未配置 `BLOB_HANZI_READ_WRITE_TOKEN` / `BLOB_HANZI_STORE_ID` 时返回 `503 not_configured`，客户端降级为纯 localStorage；仅配置 Store ID 时依赖 Vercel OIDC（本地需 `VERCEL_OIDC_TOKEN`）。无用户账户，同步码即凭证（等同于密码），须保密。
 
 ### 10.1 错误码对照
 
@@ -190,13 +192,14 @@ export function Example() {
 |------|---------|------|-----------|
 | 400 | `invalid_json` | 请求体不是合法 JSON | 提示请求格式错误，不重试 |
 | 400 | `invalid_code` | 同步码不是 32 位小写 hex | 提示重新生成同步码 |
-| 400 | `invalid_backup` | `backup` 缺失、非字符串或为空 | 检查备份内容后重试 |
+| 400 | `invalid_backup` | `backup` 非字符串或为空（省略才是读取） | 检查备份内容后重试 |
+| 400 | `empty_progress` | 拒绝以空进度覆盖云端备份 | 提示先完成练习再上传，保留本地进度 |
 | 404 | `not_found` | 该同步码无云端备份 | 提示「暂无云端进度」 |
-| 413 | `too_large` | 备份超过 4 MB | 提示本地导出后清理历史记录 |
+| 413 | `too_large` | 备份超过 4 MB（`MAX_BACKUP_BYTES`） | 提示本地导出后清理历史记录 |
 | 429 | `rate_limited` | 超过 30 次/分钟；带 `Retry-After: 60` | 60 秒后重试 |
-| 502 | `empty_backup` / `empty_progress` / `read_failed` / `write_failed` | 云端数据为空或读写失败 | 提示稍后重试，保留本地进度 |
+| 502 | `empty_backup` / `read_failed` / `write_failed` | 云端备份为空或读写失败 | 提示稍后重试，保留本地进度 |
 | 503 | `not_configured` | 未配置 Blob 凭证 | 降级为纯本地进度，不提示为用户错误 |
-| 405 | `use_post` | 使用了旧 GET 通道 | 改用 POST |
+| 405 | `use_post` | 使用了旧 GET 通道（英文兜底 `Use POST for cloud sync requests`） | 改用 POST；同步码只放请求体 |
 
 > 所有错误码的英文兜底文案与 i18n 映射键由 `src/lib/api-errors.ts` 单一来源维护；`not_configured` / `invalid_json` / `use_post` 已有专用映射，详见 [10-optimization-roadmap.md](10-optimization-roadmap.md) OPT-12（已完成并归档）。
 
@@ -204,7 +207,7 @@ export function Example() {
 
 ```bash
 curl -s https://example.com/api/health
-# {"status":"ok","version":"5.2.61","build":"2611231000","timestamp":"..."}
+# {"status":"ok","version":"5.3.3","build":"2611231000","timestamp":"..."}
 
 # 读取：POST + 仅 code（不要使用 GET ?code=）
 curl -s -X POST https://example.com/api/progress \
@@ -220,7 +223,9 @@ curl -s -X POST https://example.com/api/progress \
 # {"ok":true}；空进度被拒绝 400 empty_progress；写入失败 502 write_failed
 ```
 
-> 所有端点返回 `Cache-Control: no-store`。同步码即凭证，不要写入日志、URL 或仓库。
+> 示例中的 `version` 是构建期注入值，以 `package.json`（当前 5.3.3）为准；本轮文档版本 v5.3.4 仅作文档标注。
+
+> 缓存口径：`/api/*` 返回 `Cache-Control: no-store`；`/llms.txt` 为静态 Route Handler，返回 `Cache-Control: public, max-age=0, s-maxage=3600`。同步码即凭证，不要写入日志、URL 或仓库。
 
 ## 11. 样式与主题 token
 
@@ -242,7 +247,7 @@ curl -s -X POST https://example.com/api/progress \
 
 ## 12. 环境变量与浏览器要求
 
-- 环境变量：核心页面**无需任何**即可运行；可选变量（`NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_GA_MEASUREMENT_ID` / Sentry DSN / `BLOB_HANZI_READ_WRITE_TOKEN` + `BLOB_HANZI_STORE_ID` / `ANALYZE` / `MAX_BUNDLE_KB` / `NEXT_DIST_DIR`）见 `.env.example` 与 [01-overview.md](01-overview.md) §7。运行期版本由 `next.config.mjs` 注入 `NEXT_PUBLIC_APP_VERSION` / `NEXT_PUBLIC_BUILD_ID`，不需手工配置。
+- 环境变量：核心页面**无需任何**即可运行；生产构建 `NEXT_PUBLIC_SITE_URL` 缺失/非法由 `next.config.mjs` fail-closed 阻断（`pnpm build` 前置脚本可写 `.env.production.local` 兜底），运行时缺失仅告警并回退 `localhost`。可选变量（`NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_GA_MEASUREMENT_ID` / Sentry DSN / `BLOB_HANZI_READ_WRITE_TOKEN` + `BLOB_HANZI_STORE_ID`，兼容 SDK 默认名 / `ANALYZE`）见 `.env.example` 与 [01-overview.md](01-overview.md) §7；体积脚本阈值 `MAX_BUNDLE_KB` / `MAX_CHUNK_KB` / `MAX_FIRST_LOAD_KB` / `MAX_FONT_KB` / `NEXT_DIST_DIR` 由 `scripts/check-bundle-size.mjs` 读取，不写入 `.env.example`。运行期版本由 `next.config.mjs` 注入 `NEXT_PUBLIC_APP_VERSION` / `NEXT_PUBLIC_BUILD_ID`，不需手工配置。
 - 浏览器：Chrome / Firefox / Safari / Edge 最新两个主要版本；需启用 JavaScript、`localStorage`、Canvas 与（发音功能）Web Speech API。
 - 构建期联网资源：`next/font/google`（Google Fonts）。
 

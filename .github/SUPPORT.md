@@ -8,6 +8,9 @@
 - [README_EN.md](../README_EN.md) — English documentation
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — 开发环境搭建与贡献流程
 - [docs/index.md](../docs/index.md) — 规范文档中心（编码规范、提交规范、Git 工作流、测试与部署；原 `openspec/` 目录已合并迁入 `docs/`）
+- [docs/03-development.md](../docs/03-development.md) — 开发环境、依赖安装与完整命令表
+- [docs/06-testing.md](../docs/06-testing.md) — 测试栈、命令与覆盖率门禁
+- [docs/05-deployment.md](../docs/05-deployment.md) — Vercel / EdgeOne 配置与上线检查清单
 - [docs/tasks.md](../docs/tasks.md) — 所有待办与改进任务的唯一来源
 
 ## 🐛 报告问题 (Bug Report)

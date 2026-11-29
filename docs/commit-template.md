@@ -1,6 +1,6 @@
 # Git 提交信息规范
 
-> 文档版本：v5.2.51（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文是**提交信息格式的唯一权威**。分支、PR、审查与发版见 [git-workflow.md](git-workflow.md)；编码规则见 [coding-standards.md](coding-standards.md)。[README.md](../README.md)、[CONTRIBUTING.md](../CONTRIBUTING.md) 中的提交段落均为本文摘要，冲突以本文为准。
 
@@ -118,7 +118,7 @@ git config commit.template .gitmessage
 # 检查：门禁全绿 / 版本号已 bump / CHANGELOG 已更新 / 11 语言键一致
 ```
 
-> `.gitmessage` 是可选的本地辅助文件；`.trae/rules/git-commit-message.md` 已写入同一套规则，供 AI 生成提交信息时读取。二者内容必须一致。
+> `.gitmessage` 是可选的本地辅助文件；若仓库中存在 `.trae/rules/git-commit-message.md`，其内容须与本文一致，冲突时以本文为准；当前仓库无该文件时无需创建。
 
 ## 6. 提交前检查
 

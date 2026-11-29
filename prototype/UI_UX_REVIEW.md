@@ -1,6 +1,8 @@
 # HanziMaster UI/UX 专业审查报告
 
-> **归档说明（v5.2.10）**：本文档为 2026-06-02 基于 v2.2.0 的历史审查报告，其中涉及 emerald（绿色）主题、Inter/Noto Sans SC 字体等描述已随设计系统演进为东方水墨·朱砂红（朱砂红 `#c53d43` / 靛蓝 `#4f46e5`、Space Grotesk/Playfair Display/Noto Serif SC）而不适用。所列缺陷大多已在后续版本修复（见 CHANGELOG v2.2.1 及之后）。当前设计对齐状态以 `docs/alignment-checklist.md` 为准。
+> 文档版本：v5.3.4（归档复核戳；原文审查版本 v2.2.0）
+>
+> **归档说明（v5.3.4 复核）**：本文档为 2026-06-02 基于 v2.2.0 的历史审查报告，仅供回溯，不再作为当前 UI/UX 结论或修复清单。文中 emerald（绿色）主题、Inter/Noto Sans SC 字体、`#10b981` green focus ring 等描述均已随设计系统演进为东方水墨·朱砂红（朱砂红 `#c53d43` / 靛蓝 `#4f46e5`、Space Grotesk/Playfair Display/`--font-serif` 系统衬线栈）而不适用；**绿色焦点环已废弃**，当前焦点环 token 为 `--color-ring` / `--ring`（朱砂红）。历史所列缺陷大多已在后续版本修复（见 CHANGELOG v2.2.1 及之后）。当前设计对齐状态以 [docs/alignment-checklist.md](../docs/alignment-checklist.md) 与 [docs/07-design-prototype.md](../docs/07-design-prototype.md) 为准。
 >
 > 审查日期：2026-06-02 | 审查版本：v2.2.0  
 > 审查视角：资深 UI/UX 设计师
@@ -175,4 +177,4 @@ else { setTheme('dark'); }
 
 ⚠️ 可改进：
 - Footer 分隔线 `border-slate-200/50` 在暗色下偏低对比度
-- Focus ring 始终使用 `#10b981`，暗色下可微调为更亮的绿色
+- Focus ring 始终使用 `#10b981`，暗色下可微调为更亮的绿色（历史结论，已废弃；当前焦点环统一使用朱砂红 `--color-ring` / 原型 `--ring`，不再使用绿色）

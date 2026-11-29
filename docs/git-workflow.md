@@ -1,6 +1,6 @@
 # Git 工作流与代码审查规范
 
-> 文档版本：v5.2.55（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文是**分支管理、Pull Request、代码审查与发版流程的唯一权威**。提交信息格式见 [commit-template.md](commit-template.md)，编码规则见 [coding-standards.md](coding-standards.md)，版本同步位置清单见 [coding-standards.md](coding-standards.md) §3。
 
@@ -59,17 +59,24 @@ PR 检查清单与 CI 判定依据一致，任一项失败即阻断合并：
 
 | # | 检查项 | 命令 / 依据 |
 |---|--------|------------|
-| 1 | 类型检查 0 error | `pnpm exec tsc --noEmit` |
+| 1 | 类型检查 0 error | `pnpm typecheck` |
 | 2 | Lint 0 error / 0 warning | `pnpm lint` |
 | 3 | 单测全通过 | `pnpm test` |
 | 4 | 行数门禁 | `pnpm check:lines` |
-| 5 | 生产依赖 0 高危 | `pnpm security:audit` |
-| 6 | 生产构建成功 | `pnpm build` |
-| 7 | 改动文件无 `console.log` / `debugger` / 密钥 / Token | 人工 + diff 扫描 |
-| 8 | 用户可见文本全部走 i18n，11 语言键一致 | `src/lib/__tests__/i18n.test.ts` |
-| 9 | 语义化 id 唯一、无硬编码色值、单文件 ≤ 200 行 | 人工 + 门禁 |
-| 10 | 版本号已 bump，CHANGELOG 与全局展示位已同步 | [coding-standards.md](coding-standards.md) §3 |
-| 11 | 文档链接有效、文档版本戳与改动一致 | [index.md](index.md) §5 |
+| 5 | 根目录清洁度 | `pnpm check:root` |
+| 6 | CSP / 安全响应头一致性 | `pnpm check:csp` |
+| 7 | 生产依赖 0 高危 | `pnpm security:audit` |
+| 8 | 生产构建成功、体积预算达标 | `pnpm build` + `pnpm bundle:check` |
+| 9 | i18n 键与扩展模块一致 | `pnpm i18n:lint` + `src/lib/__tests__/i18n.test.ts` |
+| 10 | 版本展示位与 `package.json` 一致 | `pnpm version:check` |
+| 11 | OpenAPI 规范有效、文档链接有效 | `pnpm openapi:lint` + `pnpm docs:links` |
+| 12 | 页面 / 无障碍改动通过 E2E | `pnpm test:e2e` |
+| 13 | 改动文件无 `console.log` / `debugger` / 密钥 / Token | 人工 + diff 扫描 |
+| 14 | 语义化 id 唯一、无硬编码色值、单文件 ≤ 200 行 | 人工 + 门禁 |
+| 15 | 版本号已 bump，CHANGELOG 与全局展示位已同步 | [coding-standards.md](coding-standards.md) §3 |
+| 16 | 文档版本戳与本次改动一致 | [index.md](index.md) §5 |
+
+> 上表的命令与 CI 的 `quality` / `coverage` / `e2e` 三个 job 一一对应，完整门禁定义见 [coding-standards.md](coding-standards.md) §11 与 [05-deployment.md](05-deployment.md) §6。
 
 > 本机 `pnpm exec` / `pnpm test` 若被 `ERR_PNPM_IGNORED_BUILDS` 阻断，改用 [coding-standards.md](coding-standards.md) §11 的 Node 直跑等价命令，并在 PR「测试说明」中注明实际执行的命令。
 
@@ -111,14 +118,14 @@ PR 检查清单与 CI 判定依据一致，任一项失败即阻断合并：
 
 - **触发**：向 `main` 推送 tag `vX.Y.Z`（即上面步骤 4），由 `.github/workflows/release.yml` 接管；`workflow_dispatch` 仅供门禁全绿但自动化异常时的手动兜底。
 - **「全绿」的定义**（三者同时满足才发布）：
-  1. 本次 tag 触发的 `ci.yml` 全部 job（`quality` / `coverage` / `e2e`）结论为 `success`；
-  2. 同一 commit SHA 在 `main` 上最近一次 `deploy.yml` 运行结论为 `success`（Deploy 因未配置 Vercel Secrets 而跳过时，视为可发布）；
+  1. 同一 commit SHA 的 `ci.yml` 全部 job（`quality` / `coverage` / `e2e`）结论均为 `success`；
+  2. 同一 commit SHA 在 `main` 上最近一次 `deploy.yml` 运行结论必须为 `success`；`skipped` **不允许发布**（正式仓库缺 Vercel Secrets 会直接失败，仅 fork 镜像可能跳过）；
   3. tag 名与 `package.json` 的 `version` 一致（`v5.2.36` ↔ `5.2.36`），不一致直接失败，不发 Release。
 - **发布内容**：Release 标题 `vX.Y.Z`；正文取 `CHANGELOG.md` 中该版本小节（以 `## [X.Y.Z]` 起始到下一个小节）；附件使用 GitHub 自动生成的源码归档（Source code zip/tar.gz）。
 - **失败处理**：任一 job 失败 → `release.yml` 短路退出，不创建 Release，并在日志输出 `::error::` 标明哪个门禁未通过。此时**禁止删除重建同名 Tag**（§7），应修复后使用新的 patch 版本重新走 §6 流程。
 - **幂等与重复**：同名 Release / Tag 已存在时视为异常，直接失败并告警，不做覆盖式更新。
-- **权限**：`release.yml` 仅申请 `contents: write`，不授予其他 scope；Token 使用默认 `GITHUB_TOKEN`。
-- **实现**：`.github/workflows/release.yml`（v5.2.44 已上线）+ `scripts/extract-changelog.mjs`；`workflow_dispatch` 需传入 `tag` 参数。常规发布由推送 Tag 自动触发，无需手动派发；修改 workflow 后应先用真实 Tag 验证一次 Release 自动创建。
+- **权限**：`release.yml` 申请 `contents: write` + `actions: read`（后者用于查询 CI / Deploy 的运行记录与 job 结论），不授予其他 scope；Token 使用默认 `GITHUB_TOKEN`。
+- **实现**：现行 `.github/workflows/release.yml` + `scripts/extract-changelog.mjs`；`workflow_dispatch` 需传入 `tag` 参数。常规发布由推送 Tag 自动触发，无需手动派发；修改 workflow 后应先用真实 Tag 验证一次 Release 自动创建。
 
 ## 7. 禁止事项
 

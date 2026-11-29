@@ -1,6 +1,8 @@
 # HanziMaster 项目优化总结
 
-> **归档说明（v5.2.10）**：本文档为 2026-06-02 的历史优化执行记录。其中「剩余问题」「版本」等结论已随项目演进更新（见下方「现状更新」）。当前最新状态以 `README.md`、`docs/` 与 `CHANGELOG.md` 为准。
+> 文档版本：v5.3.4（归档复核戳；原文执行日期 2026-06-02）
+>
+> **历史归档说明（v5.3.4 复核）**：本文档为 2026-06-02 的历史优化执行记录，仅供回溯；其中「删除文件」「剩余问题」「版本」等结论不得直接当作当前事实。当前基准见下方「当前基准（v5.3.4）」，完整现状以 `README.md`、`docs/` 与 `CHANGELOG.md` 为准。
 
 ## 执行日期
 2026-06-02
@@ -10,7 +12,7 @@
 ### 1. 文件清理
 
 #### 删除的文件
-- `prototype.html` - 过时的HTML原型文件，与实际的Next.js应用不一致
+- `prototype.html` - 原记录称「过时的 HTML 原型文件，与实际的 Next.js 应用不一致」；v5.3.4 复核：**文件仍存在于 `prototype/`**，且是当前高保真交互原型（见 [prototype.html](prototype.html)），该删除结论已不适用
 - `openspec/overview.md` - 与 `01-overview.md` 重复的文档
 - `openspec/ARCHITECTURE.md` - 与 `02-architecture.md` 重复的文档
 - `openspec/api-reference.md` - 与 `04-api-reference.md` 重复的文档
@@ -76,19 +78,27 @@
 
 ---
 
-## 现状更新（v5.2.10）
+## 现状更新（v5.2.10，历史复核）
 
-原文档的「剩余问题」已在后续版本解决，现更新如下：
+原文档的「剩余问题」已在后续版本解决，历史复核记录如下：
 
-| 原问题（2026-06-02） | 当前状态（v5.2.10） |
+| 原问题（2026-06-02） | 复核状态（v5.2.10） |
 |------|------|
-| Node.js 环境 npm 损坏（`@npmcli/config`） | 已解决；`package.json` engines.node 现为 `>=24.11.0`（.nvmrc 精确匹配） |
+| Node.js 环境 npm 损坏（`@npmcli/config`） | 已解决；`package.json` engines.node 精确为 `24.11.0`（旧记录的 `>=24.11.0` 写法已更正；`.nvmrc` 同为 `24.11.0`） |
 | 翻译文件只更新了 en/zh-CN | 已解决；11 种语言全部对齐，`t()` 受 `TranslationKey` 联合类型约束 |
 | 练习模式只有 UI，无实际功能 | 已解决；书写练习（Canvas）、拼音测验、学习进度均已接通真实逻辑并持久化 |
+
+## 当前基准（v5.3.4）
+
+- 文档基准统一写 v5.3.4；`package.json` 仍是项目版本唯一权威源，本轮文档修订不改动它，也不提交。
+- 原型现状实算：11 HTML / 12 CSS / 13 JS / 5 md。`prototype.html` 是当前高保真原型；`index.html` / `components.html` / `design-system.html` 与小写 `design-spec.md` 是历史归档。
+- 生产 token 单一来源：`src/app/globals.css` 的 `@theme` + `src/app/styles/theme-colors.css`；`tailwind.config.ts` 已删除。生产 `ui/` 原语仅 button / badge / dialog / tooltip。
+- 原型 Toast 默认 `3000ms`（四类统一，欢迎提示特例 `2600ms`）；滚动揭示用 `.reveal` / `.is-visible`，没有 `.stagger-children` 六阶延迟。
 
 ---
 
 **优化完成时间：** 2026-06-02
 **归档更新时间：** 2026-08-19（v5.2.10）
+**最近复核：** 2026-11-29（v5.3.4）
 **优化执行者：** AI Assistant (CodeBuddy)
-**项目名称：** HanziMaster 汉字大师 v5.2.10
+**项目名称：** HanziMaster 汉字大师 v5.2.10（历史执行版本）

@@ -1,5 +1,9 @@
 # HanziMaster 设计系统规范 v4.0
 
+> 文档版本：v5.3.4（归档复核戳；原文版本 v4.0）
+>
+> **历史归档，仅供参考，不再作为当前设计权威。** 本文记录 2025-06-11 的 v4.0 方案：基于 shadcn/ui (radix-nova preset) 的 Apple 风格 / Apple HIG / OKLCH 色彩空间，与当前「东方水墨·朱砂红」设计系统（朱砂红 `--color-primary #c53d43`、靛蓝 `--color-accent #4f46e5`）冲突。以下正文、组件清单、色值与示例仅作历史资料保留，**不得**作为当前 token、字体、组件、验收或生产实现依据。当前规范见 [DESIGN_SPEC.md](DESIGN_SPEC.md) 与 [docs/07-design-prototype.md](../docs/07-design-prototype.md)。
+
 基于 shadcn/ui (radix-nova preset) 的 Apple 风格设计系统
 
 ---

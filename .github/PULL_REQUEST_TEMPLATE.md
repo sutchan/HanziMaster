@@ -34,13 +34,20 @@
 
 <!-- 逐条写明实际执行的命令与结果；本机绕过 pnpm 时注明等价 Node 命令 -->
 
+- [ ] `pnpm check:root` 通过（仓库根目录无散落临时文件）
 - [ ] `pnpm lint` 0 error / 0 warning
-- [ ] `pnpm exec tsc --noEmit` 0 error
+- [ ] `pnpm typecheck` 0 error
 - [ ] `pnpm test` 全部通过
 - [ ] `pnpm check:lines` 输出 `all <= 200`
+- [ ] `pnpm check:csp` 通过（`next.config.mjs` 与 `edgeone.json` 安全头 / CSP 一致）
 - [ ] `pnpm security:audit` 无生产依赖高危漏洞
-- [ ] `pnpm build` 成功
+- [ ] `pnpm build` 成功，`pnpm bundle:check` 体积预算通过
+- [ ] `pnpm i18n:lint` 与 `pnpm version:check` 通过
+- [ ] `pnpm openapi:lint` 与 `pnpm docs:links` 通过
+- [ ] `pnpm test:e2e` 通过（页面 / 无障碍改动必跑；本地先安装 Chromium，CI `e2e` job 已内置）
 - [ ] 手动验证相关页面 / 功能（含深色模式、11 语言切换、移动端）
+
+> 命令与 CI `quality` / `coverage` / `e2e` 三个 job 对应；完整门禁定义见 `docs/coding-standards.md` §11。
 
 ## 规范检查清单
 

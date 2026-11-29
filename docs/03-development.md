@@ -1,6 +1,6 @@
 # 开发指南
 
-> 文档版本：v5.2.61（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文负责**开发环境、命令表与日常流程**。编码风格、命名、目录组织、设计 token、i18n、版本号与质量门禁的唯一权威是 [coding-standards.md](coding-standards.md)；提交、分支与审查见 [git-workflow.md](git-workflow.md)。
 
@@ -41,7 +41,8 @@ pnpm start
 | 命令 | 底层调用 | 说明 |
 |------|---------|------|
 | `pnpm dev` | `next dev` | 开发服务器 |
-| `pnpm build` | `next build` | 生产构建 |
+| `pnpm prebuild` | `node scripts/check-runtime.mjs` | 构建前校验 Node / pnpm 运行时版本 |
+| `pnpm build` | `node scripts/prepare-site-url.mjs && next build && node scripts/check-bundle-size.mjs` | 生产构建（含站点 URL 兜底与体积预算） |
 | `pnpm start` | `next start` | 生产服务器 |
 | `pnpm lint` | `eslint .` | ESLint 检查（flat config） |
 | `pnpm lint:fix` | `eslint . --fix` | 自动修复 |
@@ -49,17 +50,22 @@ pnpm start
 | `pnpm test:watch` | `vitest` | 监听模式 |
 | `pnpm typecheck` | `node scripts/temp-paths.mjs && tsc --noEmit` | 先确保 `cache/` 存在，再做类型检查 |
 | `pnpm test:run` | `node scripts/run-tests.mjs` | 包装器，日志写 `log/test-out.log`，覆盖率写 `cache/coverage/`，可透传 `--coverage` |
+| `pnpm test:e2e` | `playwright test` | Playwright 端到端测试（等同 `pnpm e2e`，CI 的 e2e job 使用） |
+| `pnpm e2e` | `playwright test` | 端到端测试（`e2e/a11y.spec.ts`，含 axe 无障碍断言，共 10 条用例） |
+| `pnpm e2e:ui` | `playwright test --ui` | E2E 可视化调试模式 |
+| `pnpm perf:vitals` | `node scripts/measure-web-vitals.mjs` | 采集 Web Vitals 性能指标 |
 | `pnpm check:lines` | `node scripts/check-line-count.mjs` | 单文件 ≤ 200 行门禁，结果写 `reports/line-count.txt` |
 | `pnpm check:root` | `node scripts/check-root-clean.mjs` | 根目录清洁度门禁（白名单制），结果写 `reports/root-clean.txt` |
+| `pnpm check:csp` | `node scripts/check-csp-consistency.mjs` | `next.config.mjs` 与 `edgeone.json` 的安全响应头 / CSP 一致性门禁 |
 | `pnpm bundle:check` | `node scripts/check-bundle-size.mjs` | 构建产物体积预算门禁（写 `reports/`） |
-| `pnpm e2e` | `playwright test` | Playwright 端到端测试（`e2e/`，含 axe 无障碍断言） |
-| `pnpm e2e:ui` | `playwright test --ui` | E2E 可视化调试模式 |
+| `pnpm docs:links` | `node scripts/check-doc-links.mjs` | 文档相对链接有效性门禁，结果写 `reports/doc-links.txt` |
+| `pnpm openapi:lint` | `redocly lint --config docs/redocly.yaml docs/openapi.yaml` | OpenAPI 规范校验 |
 | `pnpm analyze` | `node scripts/analyze.mjs` | 构建产物分析（配合 `ANALYZE=1`） |
 | `pnpm i18n:lint` | `node scripts/i18n-lint.mjs` | 11 语言键一致性与扩展模块校验 |
 | `pnpm version:sync` | `node scripts/sync-version.mjs` | 以 `package.json` 为权威源同步全局版本展示位 |
 | `pnpm version:check` | `node scripts/sync-version.mjs --check` | 只校验不同步，CI 使用 |
 | `pnpm prototype:parity` | `node scripts/prototype-parity.mjs` | 原型与应用的 token / 结构对齐校验 |
-| `pnpm format` | `prettier --write`（覆盖 `src/**`、`e2e/**`、`scripts/**`、`*.{ts,mjs,js}`、`prototype/scripts/**`、`prototype/styles/**`） | 按 `.prettierrc.json` 格式化；`prettier ^3.9.10` 已安装 |
+| `pnpm format` | `prettier --write`（覆盖 `src/**`、`scripts/**`、`*.{ts,mjs,js}`、`prototype/scripts/**`、`prototype/styles/**`，**不含 `e2e/**`**） | 按 `.prettierrc.json` 格式化；Prettier `3.10.1` |
 | `pnpm security:audit` | `pnpm audit --prod --audit-level=high` | 生产依赖审计 |
 | `pnpm security:audit:dev` | `pnpm audit --audit-level=high` | 全量（含 dev 链）审计 |
 
@@ -91,7 +97,7 @@ package.json version（唯一权威源）
 2. 从 `develop` 创建分支（命名与例外见 [git-workflow.md](git-workflow.md) §1）。
 3. 编码前读 [coding-standards.md](coding-standards.md) 与 [04-api-reference.md](04-api-reference.md)，确认复用既有组件与 hooks。
 4. 涉及设计改动时对照 [07-design-prototype.md](07-design-prototype.md) 与 `prototype/prototype.html`。
-5. 本地验证：格式化 → 类型检查 → lint → 单测 → 行数 → 审计 → 构建（命令见 §3 与 [coding-standards.md](coding-standards.md) §11）。
+5. 本地验证：格式化 → 根目录清洁度 → 类型检查 → lint → 单测 → 行数 → CSP → 安全审计 → 构建与体积预算 → i18n / 版本展示 → OpenAPI / 文档链接 → 页面或无障碍改动再跑 E2E（命令见 §3 与 [coding-standards.md](coding-standards.md) §11，CI 对应 `quality` / `coverage` / `e2e` 三个 job）。
 6. 按 [commit-template.md](commit-template.md) 提交并 bump 版本；按 [git-workflow.md](git-workflow.md) §5 发起 PR 与审查。
 7. 任务状态更新到 [tasks.md](tasks.md)（唯一来源），完成后归档到 [tasks-done.md](tasks-done.md)。
 8. 涉及进度数据时注意：`useProgress` 首帧使用默认进度、挂载后从 `window.localStorage` 读取，并监听 `storage` 事件与 `hanzi-master:progress-imported` 跨标签页同步；导入/重置后由调用方广播该事件。准确率非满分最多显示 99，连胜计算忽略未来日期。

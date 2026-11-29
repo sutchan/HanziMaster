@@ -1,6 +1,6 @@
 # 编码规范
 
-> 文档版本：v5.2.57（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
 
 本文是项目**编码风格、命名约定、目录组织与质量门禁的唯一权威**。提交信息、分支与代码审查见 [git-workflow.md](git-workflow.md)，环境与命令见 [03-development.md](03-development.md)。其他文档只做摘要与链接，不得另立一套规则。
 
@@ -134,8 +134,8 @@ Next.js 约定文件名（`page.tsx` / `layout.tsx` / `error.tsx` / `loading.tsx
 - 用 `type` 定义 Props 与联合类型；导出给外部使用的类型显式声明。
 - 让 TypeScript 推导局部变量类型，不写冗余注解；不应修改的字段用 `readonly`。
 - 格式化以 `.prettierrc.json` 为准：`semi: true`、`singleQuote: true`、`trailingComma: all`、`printWidth: 100`、`tabWidth: 2`、`arrowParens: always`、`endOfLine: lf`。
-- v5.2.35 起 `prettier` 已声明为开发依赖，`pnpm format` 可用；格式化范围由 `package.json` 的 `format` 脚本定义。
-- ESLint 采用 flat config（`eslint.config.js`）：Next 推荐规则 + `core-web-vitals` + `@typescript-eslint/no-unused-vars`（`varsIgnorePattern: "^_"`）。**error 与 warning 都必须清零**。
+- `prettier 3.10.1` 为精确锁定的开发依赖，`pnpm format` 可用；格式化范围由 `package.json` 的 `format` 脚本定义（`src/**` / `scripts/**` / 根级 `*.{ts,mjs,js}` / `prototype/scripts/**` / `prototype/styles/**`，**不含 `e2e/**`**）。
+- `eslint 10.15.0` 采用 flat config（`eslint.config.js`）：Next 推荐规则 + `core-web-vitals` + `@typescript-eslint/no-unused-vars`（`varsIgnorePattern: "^_"`）。**error 与 warning 都必须清零**。
 - 禁止 `console.log` / `debugger` 进入提交；Promise 必须显式处理错误。
 
 ## 7. React 与 App Router
@@ -171,7 +171,7 @@ Next.js 约定文件名（`page.tsx` / `layout.tsx` / `error.tsx` / `loading.tsx
 - 新增或修改翻译键必须**同步 11 个语言文件**；`src/lib/__tests__/i18n.test.ts` 校验 11 语言叶子键与 `en` 完全一致，缺键即失败。
 - `footer.copyright` 使用 `{{versionLabel}}` 占位符，由 `layout-client.tsx` 用 `VERSION_LABEL` 插值；**不得**把版本号写进翻译文件。
 - **URL 级 i18n**：`/{locale}/` 前缀由 `src/proxy.ts`（Next.js 16 中间件，非旧 `middleware.ts`）协商并注入 `x-hanzi-locale` / `x-hanzi-path`；语言来源优先级 = URL 前缀 > `?lang=` > cookie > 浏览器语言（`locale-provider.tsx`）。新增页面**自动**获得语言前缀，无需复制多套页面；站内 `Link` 目标是否带前缀见 tasks.md P1-44 的现行约定。
-- **词典按需加载**：基准包（`translations/*.ts`）仅静态承载基础键；超量文案按「扩展模块单独成文件」机制放 `translations/extensions/`（legal / a11y / meanings / settings），经 `extendTranslations()` 合并、缺失语言回退英文。语言基准包与扩展模块均受 200 行门禁约束，`i18n-lint` 校验各模块 11 语言覆盖。
+- **词典按需加载**：基准包（`translations/*.ts`）仅静态承载基础键；超量文案按「扩展模块单独成文件」机制放 `translations/extensions/`，共 11 个模块（a11y / cloud / geo / legal / meanings / privacy / progress / pwa / quiz / seo / settings），经 `extendTranslations()` 合并、缺失语言回退英文；per-language 片段在 `extensions/by-locale/`。语言基准包与扩展模块均受 200 行门禁约束，`pnpm i18n:lint` 校验各模块 11 语言覆盖。
 - 存储读写统一走 `src/lib/storage.ts` 的 `safeGetItem` / `safeSetItem` / `safeRemoveItem`（`window.localStorage`），业务代码不直接访问 `localStorage`。
 
 ## 10. 文件规模与拆分
@@ -184,14 +184,24 @@ Next.js 约定文件名（`page.tsx` / `layout.tsx` / `error.tsx` / `loading.tsx
 
 | 门禁 | 标准命令 | 通过条件 |
 |------|---------|---------|
-| 类型检查 | `pnpm exec tsc --noEmit` | 0 error |
+| 类型检查 | `pnpm typecheck` | 0 error |
 | Lint | `pnpm lint` | 0 error / 0 warning |
-| 单测 | `pnpm test` | 全部通过 |
+| 单测 | `pnpm test` | 全部通过（覆盖率用 `pnpm test:run --coverage`，阈值见 [06-testing.md](06-testing.md) §7） |
 | 行数 | `pnpm check:lines` | `all <= 200` |
 | 根目录清洁度 | `pnpm check:root` | 根目录条目全部命中白名单（仅 `tmp/`/`cache/`/`log/`/`reports/` 四类受管子目录 + `.next/` 框架例外） |
-| 格式化 | `pnpm format` | 按 `.prettierrc.json` 无遗留 diff |
+| 格式化 | `pnpm format` | 按 `.prettierrc.json` 无遗留 diff（不含 `e2e/**`） |
 | 安全审计 | `pnpm security:audit` | 生产依赖 0 高危 |
-| 构建 | `pnpm build` | 构建成功 |
+| CSP 一致性 | `pnpm check:csp` | `next.config.mjs` 与 `edgeone.json` 的安全头 / CSP 逐字一致 |
+| 部署环境变量形状 | `node scripts/check-deploy-env.mjs` | CI 用占位站点 URL 校验结构；平台侧由 `deploy.yml` 加 `--strict` 校验 |
+| 构建 | `pnpm build` | 构建成功（`prebuild` 运行时校验通过） |
+| 体积预算 | `pnpm bundle:check` | 构建产物体积在预算内 |
+| i18n | `pnpm i18n:lint` | 11 语言与 11 个扩展模块齐全、占位符集合一致、UI 文案 ≤160 字符 |
+| 版本展示位 | `pnpm version:check` | `metadata.json` / README 展示版本与 `package.json` 一致 |
+| OpenAPI | `pnpm openapi:lint` | `docs/openapi.yaml` 通过 Redocly lint |
+| 文档链接 | `pnpm docs:links` | `docs/` 与根 README 的相对链接全部有效 |
+| E2E | `pnpm test:e2e` | 页面 / 无障碍改动必跑；CI `e2e` job 安装 Chromium 后执行 |
+
+> CI 的 `quality` job 覆盖上表除 E2E 与覆盖率之外的门禁，`coverage` job 跑覆盖率，`e2e` job 跑 Playwright；三者全部通过才算合并门禁绿。发版规则见 [git-workflow.md](git-workflow.md) §6.1。
 
 > 本机 pnpm v10+ 的 `pnpm exec` / `pnpm test` 可能因 `ERR_PNPM_IGNORED_BUILDS` 被 deps 状态检查阻断。此时用 Node 直跑等价命令：`node node_modules/typescript/bin/tsc --noEmit`、`node node_modules/vitest/vitest.mjs run`、`node node_modules/eslint/bin/eslint.js src`、`node scripts/check-line-count.mjs`。测试与覆盖率细节见 [06-testing.md](06-testing.md)。
 
