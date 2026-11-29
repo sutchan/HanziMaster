@@ -48,7 +48,7 @@
 | i18n | `node scripts/i18n-lint.mjs` | ✅ 11 语言 / 11 扩展模块 / 175 键 |
 | 版本展示 | `node scripts/sync-version.mjs --check` | ✅ `v5.3.4 in sync` |
 | 体积门禁 | `NEXT_DIST_DIR=tmp/next-ci-check5 node scripts/check-bundle-size.mjs` | ✅ JS gzip / 字体 raw：首屏 250.0 KB、字体 218.9 KB、总量 414.9 KB 达标 |
-| 文档相对链接 | `node scripts/check-doc-links.mjs` | ✅ 26 文件 / 292 链接 / 0 断链（本轮文档落盘后重跑） |
+| 文档相对链接 | `node scripts/check-doc-links.mjs` | ✅ 26 文件 / 319 链接 / 0 断链（本轮文档落盘后重跑） |
 | OpenAPI | `node node_modules/@redocly/cli/bin/cli.js lint --config docs/redocly.yaml docs/openapi.yaml` | ✅ valid，0 error / 0 warning |
 | 生产构建 | `NODE_USE_ENV_PROXY=1 NEXT_DIST_DIR=tmp/next-ci-check5 node node_modules/next/dist/bin/next build` | ✅ 13 路由成功，含 `/llms.txt` 静态页 |
 | E2E | `node node_modules/@playwright/test/cli.js test`（生产服务 + 系统 Chrome） | ✅ 本地 10/10 通过；CI 新 run 待确认 |
