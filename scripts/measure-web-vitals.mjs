@@ -31,10 +31,17 @@ for (const profile of profiles) {
       await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     }
     await page.addInitScript(() => {
-      const state = { lcp: 0, cls: 0 };
+      const state = { lcp: 0, cls: 0, lcpElement: 'n/a' };
       window.__perfState = state;
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) state.lcp = Math.max(state.lcp, entry.startTime);
+        for (const entry of list.getEntries()) {
+          if (entry.startTime <= state.lcp) continue;
+          state.lcp = entry.startTime;
+          const element = entry.element;
+          state.lcpElement = element
+            ? `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}`.slice(0, 120)
+            : 'n/a';
+        }
       }).observe({ type: 'largest-contentful-paint', buffered: true });
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
@@ -47,6 +54,7 @@ for (const profile of profiles) {
     const metrics = await page.evaluate(() => ({
       lcp: Number(window.__perfState.lcp.toFixed(0)),
       cls: Number(window.__perfState.cls.toFixed(4)),
+      lcpElement: window.__perfState.lcpElement,
     }));
     console.log(`${profile.name} run${run}: ${JSON.stringify(metrics)}`);
     await context.close();

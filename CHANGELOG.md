@@ -1,5 +1,21 @@
 ﻿# Changelog
 
+## [5.3.1] - 修复 CI 阻断与无障碍缺陷并补齐性能基线
+
+### Fixed
+
+- **CI 构建阻断**：`.gitignore` 的 `*.txt` 通配规则误吞 `src/app/llms.txt/route.ts`，导致 CI 的 TypeScript、coverage 与 E2E 构建连锁失败；新增精确白名单并把路由文件纳入仓库（CI-01）。
+- **浅色模式对比度**：`ink-300/400/500/600` 在浅色背景下低于 WCAG AA；通过 `:root:not(.dark)` 覆盖仅调整浅色模式，深色模式色阶不变；选中导航改用 `vermilion-600`（A11Y-01）。
+- **设置弹窗焦点归还**：受控 `Dialog` 没有 `DialogTrigger`，Esc 关闭后焦点不回到触发按钮；`DialogContent.onCloseAutoFocus` 显式聚焦对应触发按钮（A11Y-01）。
+
+### Added
+
+- **性能基线工具**：新增 `scripts/measure-web-vitals.mjs` 与 `perf:vitals` 脚本，采集桌面/移动端首页 LCP / CLS / LCP 元素各两次（OPT-15）。
+
+### Docs
+
+- `docs/tasks.md` / `docs/tasks-done.md` 复核并迁移已完成项；`docs/seo-geo.md` 写入实测基线与未达标口径。
+
 ## [5.3.0] - 完成可本地闭环的优化与文档任务并迁移任务台账
 
 ### Added

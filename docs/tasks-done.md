@@ -1,7 +1,19 @@
 # 已完成任务归档 · Tasks Done
 
-> 文档版本：v5.3.0（与项目版本同步，权威版本见 `package.json`）
-> 最近归档：**2026-11-27 — 任务逐项复核、本地闭环与历史迁移（v5.3.0）**
+> 文档版本：v5.3.1（与项目版本同步，权威版本见 `package.json`）
+> 最近归档：**2026-11-29 — CI 阻断修复、无障碍对比度/焦点修复与性能基线（v5.3.1）**
+
+## 2026-11-29 CI 阻断修复、无障碍修复与性能基线批次 · v5.3.1
+
+> 来源：本轮按 CI 失败证据新发现并修复的问题，以及原 `tasks.md` 中已取得验收证据的 OPT-15。任务原文完整保留在「任务」列。
+
+| ID | 任务 | 分类 | 完成版本 | 实现要点 / 验收证据 |
+|----|------|------|---------|---------------------|
+| CI-01 | CI 检出缺少 `llms.txt` 路由导致 typecheck / coverage / E2E 构建连锁失败 | CI/构建 | v5.3.1 | GitHub run `45926698713` 的三个 job 均失败，annotations 指向 `src/app/__tests__/llms.test.ts:3` `Cannot find module '../llms.txt/route'`；根因是 `.gitignore` 的 `*.txt` 误忽略整个 `src/app/llms.txt/` 目录，本机存在但仓库/CI 没有。新增 `!src/app/llms.txt/` 白名单并纳入路由文件；隔离生产构建成功，路由表含 `/llms.txt` 静态页，TypeScript 0 error |
+| A11Y-01 | 浅色模式文字对比度不足；设置弹窗 Esc 关闭后焦点不归还触发按钮 | 无障碍 | v5.3.1 | axe 实跑定位浅色 `ink-300/400/500` 与选中导航 `vermilion-500/10` 底上的文字对比度不足；新增 `:root:not(.dark)` 仅覆盖浅色 token（`ink-300=#8f8879`、`ink-400=#6f6758`、`ink-500=#6b6356`、`ink-600=#645d51`），深色模式沿用原色阶；选中导航改 `vermilion-600`。`DialogContent.onCloseAutoFocus` 显式聚焦 `id` 对应触发按钮。浅色/深色三页 axe 均 0 违规；生产构建 E2E 10/10 通过 |
+| OPT-15 | 首页首帧性能基线记录 | 性能/UX | v5.3.1 | 新增 `scripts/measure-web-vitals.mjs` 与 `perf:vitals` 脚本，Playwright + CDP 采集桌面/移动 LCP、CLS 与 LCP 元素各两次；结果写入 `docs/seo-geo.md` §3.1：桌面 LCP 1460/1260ms、CLS 0（`h1`）达标；移动节流 LCP 9736/12164ms、CLS 0（`p`），LCP 未达标并已注明采集口径与后续剖析需求 |
+
+> **本批次门禁**：隔离生产构建成功（13 路由，含 `/llms.txt`）；TypeScript 0 error；生产构建 + 系统 Chrome 的 E2E **10/10 通过**；浅色与深色三页 axe 各 0 违规；文档链接、版本展示门禁在本批次文档落盘后复核。CI 重跑需在代码推送后由流水线确认，仍由 OPT-09 跟踪。
 
 ## 2026-11-27 任务逐项复核与本地闭环批次 · v5.3.0
 

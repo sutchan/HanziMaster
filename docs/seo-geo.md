@@ -1,6 +1,6 @@
 # SEO / GEO 量化目标与验证
 
-> 文档版本：v5.2.57（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.1（与项目版本同步，权威版本见 `package.json`）
 > 本文是**可量化指标与验证方式**的单一来源；实现细节见 `docs/04-api-reference.md`，未完成项见 `docs/tasks.md`。
 
 ## 1. 指标与目标
@@ -40,6 +40,23 @@ pnpm check:root && pnpm check:lines            # 仓库与源码门禁
 3. Search Console → URL Inspection 抽查 `/zh-CN/`、`/en/learn` 的索引状态；提交 `sitemap.xml` 并确认 hreflang 互指。
 4. Rich Results Test 验证 FAQPage（首页）与 BreadcrumbList（内页）无错误。
 5. 生成式引擎抽查：向 ChatGPT / Perplexity 提问「HanziMaster 是否免费、是否用 AI 评分、覆盖多少字」，核对回答与 `/llms.txt` 及首页可见正文一致。
+
+### 3.1 生产构建实测基线（2026-11-29，OPT-15）
+
+命令（生产服务需已启动，`PLAYWRIGHT_CHROMIUM_EXECUTABLE` 可省略以使用 Playwright 自带浏览器）：
+
+```bash
+PERF_URL=http://127.0.0.1:3000/en/ node scripts/measure-web-vitals.mjs
+```
+
+脚本对桌面（1280×720，无节流）与移动（390×844，150ms RTT / 1.6Mbps 下行 / 750Kbps 上行 / 4× CPU 降速）各运行两次，结果写入 stdout：
+
+| 档位 | 第 1 次 LCP / CLS / LCP 元素 | 第 2 次 LCP / CLS / LCP 元素 | 结论 |
+|------|------------------------------|------------------------------|------|
+| 桌面 | 1460ms / 0 / `h1` | 1260ms / 0 / `h1` | LCP ≤ 2.5s、CLS ≤ 0.1，达标 |
+| 移动 | 9736ms / 0 / `p` | 12164ms / 0 / `p` | CLS 达标；LCP 未达标 |
+
+> 未达标口径：移动端 LCP 元素为首屏正文 `<p>`，采集时采用慢速网络 + 4× CPU 降速；在该口径下 LCP 显著高于 2.5s，需后续专项性能剖析。CLS 两次均为 0，说明首帧无可见布局抖动。本表为本地生产构建实测，非线上 CrUX 数据。
 
 ## 4. 当前边界
 
