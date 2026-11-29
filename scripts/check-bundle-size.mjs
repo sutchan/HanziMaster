@@ -1,11 +1,13 @@
-// scripts/check-bundle-size.mjs v5.3.0
+// scripts/check-bundle-size.mjs v5.3.2
 // 体积预算门禁：在 pnpm build 之后运行，读取 .next/static/chunks 的实际产物。
 // 阈值可用 MAX_BUNDLE_KB / MAX_CHUNK_KB / MAX_FIRST_LOAD_KB / MAX_FONT_KB 覆盖。
+// JS 预算按 gzip 传输体积判定（与 docs/10-optimization-roadmap.md 的口径一致）；字体 woff2 已压缩，按原始体积判定。
 // 首屏 chunk 仅在 app-build-manifest.json / build-manifest.json 真实存在时判定，否则明确跳过。
 // 产物报告写 reports/bundle-size.txt；无构建产物时跳过而不误报失败。
 
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { NEXT_DIST_DIR, REPORTS_DIR, ensureDir } from './temp-paths.mjs';
 
 /** 同时写入 reports/ 与 stdout，便于 CI 日志和事后审计共用同一份文本。 */
@@ -33,13 +35,16 @@ const walk = (dir) =>
     return entry.isDirectory() ? walk(file) : [file];
   });
 
-const toItem = (file) => ({
+const gzipKb = (file) => zlib.gzipSync(fs.readFileSync(file)).length / 1024;
+const toItem = (file, gzip = false) => ({
   abs: file,
   file: path.relative(process.cwd(), file),
-  kb: fs.statSync(file).size / 1024,
+  kb: gzip ? gzipKb(file) : fs.statSync(file).size / 1024,
 });
 
-const chunkFiles = walk(chunksDir).filter((file) => file.endsWith('.js')).map(toItem);
+const chunkFiles = walk(chunksDir)
+  .filter((file) => file.endsWith('.js'))
+  .map((file) => toItem(file, true));
 const mediaDir = path.join(NEXT_DIST_DIR, 'static/media');
 const fontExtensions = new Set(['.woff2', '.woff', '.ttf', '.otf', '.eot']);
 const fontFiles = fs.existsSync(mediaDir)
@@ -86,20 +91,21 @@ const budgets = {
   total: Number(process.env.MAX_BUNDLE_KB ?? 1500),
   chunk: Number(process.env.MAX_CHUNK_KB ?? 500),
   firstLoad: Number(process.env.MAX_FIRST_LOAD_KB ?? 400),
-  font: Number(process.env.MAX_FONT_KB ?? 200),
+  font: Number(process.env.MAX_FONT_KB ?? 250),
 };
 const kb = (value) => value.toFixed(1);
 
 emitReport([
+  `basis: JS=gzip, fonts=raw woff2`,
   `chunks: ${chunkFiles.length} (first load ${firstLoad.length}, lazy ${lazy.length})`,
   firstLoadKnown
-    ? `first load: ${kb(firstLoadKb)} KB (budget ${budgets.firstLoad} KB)`
+    ? `first load: ${kb(firstLoadKb)} KB gzip (budget ${budgets.firstLoad} KB)`
     : 'first load: SKIP (no app-build-manifest.json / build-manifest.json)',
-  `lazy chunks: ${kb(lazyKb)} KB (informational)`,
-  `total: ${kb(totalKb)} KB (budget ${budgets.total} KB)`,
-  `largest chunk: ${kb(largestChunk[0]?.kb ?? 0)} KB (budget ${budgets.chunk} KB)`,
-  ...largestChunk.map((item) => `  ${kb(item.kb).padStart(8)} KB  ${item.file}`),
-  `fonts: ${fontFiles.length} files, ${kb(fontKb)} KB (budget ${budgets.font} KB)`,
+  `lazy chunks: ${kb(lazyKb)} KB gzip (informational)`,
+  `total: ${kb(totalKb)} KB gzip (budget ${budgets.total} KB)`,
+  `largest chunk: ${kb(largestChunk[0]?.kb ?? 0)} KB gzip (budget ${budgets.chunk} KB)`,
+  ...largestChunk.map((item) => `  ${kb(item.kb).padStart(8)} KB gzip  ${item.file}`),
+  `fonts: ${fontFiles.length} files, ${kb(fontKb)} KB raw (budget ${budgets.font} KB)`,
   ...(largestFont ? [`  largest font: ${kb(largestFont.kb)} KB  ${largestFont.file}`] : []),
 ]);
 

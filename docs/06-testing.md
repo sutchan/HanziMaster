@@ -43,14 +43,14 @@
 | `pnpm test` | 运行全部单测（`vitest run`） |
 | `pnpm test:watch` | 监听模式 |
 | `pnpm test:run` | 包装器 `scripts/run-tests.mjs`，日志写 `log/test-out.log`，透传 `--coverage` |
-| `pnpm test:run --coverage` | 带覆盖率运行，报告写 `coverage/`（text / json-summary / html） |
-| `pnpm e2e` | Playwright 端到端测试（`e2e/home.spec.ts`、`e2e/a11y.spec.ts`） |
+| `pnpm test:run --coverage` | 带覆盖率运行，报告写 `cache/coverage/`（text / json-summary / html） |
+| `pnpm test:e2e` / `pnpm e2e` | Playwright 端到端测试（当前仅 `e2e/a11y.spec.ts`，10 条用例） |
 | `pnpm e2e:ui` | E2E 可视化调试模式 |
 | `pnpm check:lines` | 源码行数门禁，与测试无关的独立门禁 |
 
 本机 pnpm v10+ 触发 `ERR_PNPM_IGNORED_BUILDS` 时改用：`node node_modules/vitest/vitest.mjs run --reporter=dot`，或用 `node scripts/run-tests.mjs` 包装器（可避开工具对长时间 watch 命令的误判）。
 
-**覆盖率现状**：`@vitest/coverage-v8@3.2.4` 已安装，`vitest.config.ts` 配置 V8 provider 与 `80/70/80/80` 阈值。历史快照（v5.2.35）为 92.77% 行 / 92.77% 语句 / 90.19% 函数 / 93.66% 分支；（v5.2.37）为 93.88% 行 / 93.88% 语句 / 91.8% 函数 / 94.65% 分支，均门禁通过。**当前数值以 `pnpm test:run --coverage` 实测为准**。统计口径见 §7。
+**覆盖率现状**：`@vitest/coverage-v8@5.1.1` 已安装，`vitest.config.ts` 配置 V8 provider 与 `80/70/80/80` 阈值。历史快照（v5.2.35）为 92.77% 行 / 92.77% 语句 / 90.19% 函数 / 93.66% 分支；（v5.2.37）为 93.88% 行 / 93.88% 语句 / 91.8% 函数 / 94.65% 分支，均门禁通过。**当前数值以 `pnpm test:run --coverage` 实测为准**。统计口径见 §7。
 
 ## 4. 测试文件组织
 
@@ -113,10 +113,10 @@ E2E 已接入，配置在 `playwright.config.ts`，测试在 `e2e/`：
 
 | 项 | 值 | 说明 |
 |----|-----|------|
-| 测试文件 | `e2e/home.spec.ts`、`e2e/a11y.spec.ts` | 首页渲染与交互；无障碍（`@axe-core/playwright`） |
-| 浏览器 | 仅 `chromium`（Desktop Chrome） | 单 project，控制执行时长 |
-| baseURL | `E2E_BASE_URL`，默认 `http://127.0.0.1:3000` | 指向已运行实例时设此变量 |
-| webServer | `pnpm dev`，自动起服务；CI 外复用已有服务 | 首次运行前无需手工起服务 |
+| 测试文件 | `e2e/a11y.spec.ts` | 10 条无障碍/交互断言（`@axe-core/playwright`） |
+| 浏览器 | 仅 `chromium`（Desktop Chrome） | 单 project，控制执行时长；可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定本机浏览器 |
+| baseURL | `PLAYWRIGHT_BASE_URL`，默认 `http://127.0.0.1:3000` | 指向已运行实例时设此变量 |
+| webServer | CI 用 `pnpm start --port <port>`（已构建产物）；本地用 `next dev`；本地默认复用已有服务 | CI 由 `pnpm build` 先产出构建结果 |
 | 重试 / 产物 | CI 中 retries 1、trace on-first-retry、失败截图 | 本地 retries 0 |
 
 > E2E 运行前需安装浏览器：`pnpm exec playwright install --with-deps chromium`（CI 已内置此步骤）。E2E 不计入覆盖率统计口径。

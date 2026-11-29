@@ -1,6 +1,6 @@
 {
   "name": "hanzi-master",
-  "version": "5.3.1",
+  "version": "5.3.2",
   "private": true,
   "license": "MIT",
   "packageManager": "pnpm@11.24.0",
@@ -17,6 +17,8 @@
     "test:watch": "vitest",
     "test:run": "node scripts/run-tests.mjs",
     "test:e2e": "playwright test",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
     "perf:vitals": "node scripts/measure-web-vitals.mjs",
     "check:lines": "node scripts/check-line-count.mjs",
     "check:root": "node scripts/check-root-clean.mjs",

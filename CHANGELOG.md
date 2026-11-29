@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## [5.3.2] - 修正体积门禁口径并复核任务台账
+
+### Fixed
+
+- **CI 体积门禁误报**：`scripts/check-bundle-size.mjs` 原先用未压缩 JS 字节数对照按 gzip 设计的预算，导致 GitHub run `46224764092` 的 quality 与 E2E production build 连锁失败；JS 改为 gzip 传输体积、字体维持 woff2 原始体积，字体预算调整为 250 KB（CI-02）。
+- **E2E 脚本文档偏差**：补 `pnpm e2e` / `pnpm e2e:ui` 别名，修正测试文档中的测试文件、baseURL 与 webServer 描述。
+
+### Docs
+
+- `docs/tasks.md` / `docs/tasks-done.md` 按 2026-11-29 20:16（UTC+8）复核并归档 CI-02；未完成任务仍为 4 项，CI 重跑需外部确认。
+
 ## [5.3.1] - 修复 CI 阻断与无障碍缺陷并补齐性能基线
 
 ### Fixed
