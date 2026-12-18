@@ -1,6 +1,7 @@
-// scripts/clean-temp.mjs v5.2.55
+// scripts/clean-temp.mjs v5.3.6
 // 固定子目录清理器：默认只清 tmp/；--cache / --log / --reports 可单独清理对应目录；
 // --all 清空四类目录；--dry-run 仅打印计划。绝不删除仓库根条目或四目录之外的路径。
+// Playwright 产物位于 cache/playwright/ 下，随 --cache / --all 清理。
 // 用法：node scripts/clean-temp.mjs [--cache] [--log] [--reports] [--all] [--dry-run]
 import fs from 'node:fs';
 import path from 'node:path';

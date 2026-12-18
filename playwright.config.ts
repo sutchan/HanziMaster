@@ -1,8 +1,14 @@
-// playwright.config.ts v5.3.0
+// playwright.config.ts v5.3.6
 // OPT-09：Playwright 端到端门禁。CI 使用已构建产物（pnpm start），本地默认 pnpm dev。
 // 浏览器不可用时本配置仍完整；CI job 负责安装 chromium。
+// 失败 trace / 截图与 HTML 报告统一写入受管目录 cache/playwright/，不得散落仓库根。
 
 import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
+import {
+  PLAYWRIGHT_REPORT_DIR,
+  PLAYWRIGHT_RESULTS_DIR,
+  toRootRelative,
+} from './scripts/temp-paths.mjs';
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000';
 const isCI = process.env.CI === 'true';
@@ -10,7 +16,7 @@ const isCI = process.env.CI === 'true';
 const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 const port = new URL(baseURL).port || '3000';
 const reporters: ReporterDescription[] = isCI
-  ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+  ? [['github'], ['html', { open: 'never', outputFolder: toRootRelative(PLAYWRIGHT_REPORT_DIR) }]]
   : [['list']];
 
 export default defineConfig({
@@ -19,7 +25,7 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: reporters,
-  outputDir: 'test-results',
+  outputDir: toRootRelative(PLAYWRIGHT_RESULTS_DIR),
   use: {
     baseURL,
     trace: 'on-first-retry',

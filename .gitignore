@@ -55,6 +55,8 @@ next-env.d.ts
 # pnpm-workspace.yaml 必须提交：pnpm v10+ 的 onlyBuiltDependencies / allowBuilds / overrides 均在此文件
 
 # E2E / 浏览器工具产物
+# Playwright 产物已迁入受管目录 /cache/playwright/（results=失败 trace/截图，report=HTML 报告）
+# 以下根目录路径为历史兜底忽略项，仓库根清洁度门禁已不再放行
 /playwright-report/
 /test-results/
 /.playwright-cli/

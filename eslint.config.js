@@ -1,5 +1,6 @@
 import nextPlugin from "@next/eslint-plugin-next";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
+import { MANAGED_DIR_GLOBS } from "./scripts/temp-paths.mjs";
 
 /** @type {import("eslint").Linter.FlatConfig[]} */
 export default [
@@ -8,14 +9,10 @@ export default [
       ".next/**",
       "node_modules/**",
       "**/node_modules/**",
-      // 四类固定临时目录 + 框架构建目录；历史 coverage/.tmp 仍保留兼容
-      "tmp/**",
-      "cache/**",
-      "log/**",
-      "reports/**",
+      // 受管临时目录（tmp/ cache/ log/ reports/）统一来自 scripts/temp-paths.mjs；
+      // coverage/ 与 .tmp/ 为历史遗留目录，保留兼容忽略
+      ...MANAGED_DIR_GLOBS,
       "coverage/**",
-      "playwright-report/**",
-      "test-results/**",
       ".tmp/**",
     ],
   },

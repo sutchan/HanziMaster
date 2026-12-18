@@ -1,21 +1,22 @@
-// scripts/check-root-clean.mjs v5.2.58
+// scripts/check-root-clean.mjs v5.3.6
 // 根目录清洁度门禁：禁止临时脚本 / 一次性产物散落仓库根目录。
-// 固定子目录：tmp/（会话临时）、cache/（可再生缓存）、log/（日志）、reports/（正式产物）；
-// 四者均由 scripts/temp-paths.mjs 统一管理并 gitignore；.next/ 是 Next/Vercel 框架自有产物例外。
+// 固定子目录：tmp/（会话临时）、cache/（可再生缓存）、log/（日志）、reports/（正式产物），
+// 目录名统一来自 scripts/temp-paths.mjs 并 gitignore；.next/ 是 Next/Vercel 框架自有产物例外。
+// Playwright 产物已迁入 cache/playwright/，根目录不再放行 test-results / playwright-report / .playwright-cli。
 // 规则：根目录每个条目必须命中白名单，否则判失败。
 // 用法：node scripts/check-root-clean.mjs（结果写 reports/root-clean.txt，失败退出码 1）
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, REPORTS_DIR, ensureManagedDirs } from './temp-paths.mjs';
+import { ROOT, REPORTS_DIR, MANAGED_DIR_NAMES, ensureManagedDirs } from './temp-paths.mjs';
 
 ensureManagedDirs();
 
 // 工具链 / 平台约定必须位于仓库根的目录（含构建期生成目录，均已 gitignore）
 const ALLOWED_DIRS = new Set([
-  '.codebuddy', '.git', '.github', '.next', '.playwright-cli', '.trae', '.turbo', '.vercel', '.workbuddy',
-  'cache', 'docs', 'e2e', 'log', 'node_modules', 'playwright-report', 'prototype',
-  'public', 'reports', 'scripts', 'src', 'tmp', 'test-results',
+  '.codebuddy', '.git', '.github', '.next', '.trae', '.turbo', '.vercel', '.workbuddy',
+  'docs', 'e2e', 'node_modules', 'prototype', 'public', 'scripts', 'src',
+  ...MANAGED_DIR_NAMES,
 ]);
 
 // 包管理器 / 构建工具 / 社区惯例要求位于仓库根的文件
