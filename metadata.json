@@ -1,7 +1,7 @@
 {
-  "name": "HanziMaster 汉字大师 v5.3.6",
-  "version": "5.3.6",
-  "description": "v5.3.6: 统一临时文件管理——Playwright 产物迁入 cache/playwright/，路径统一来自 scripts/temp-paths.mjs，根目录门禁收紧并迁移遗留临时产物。",
+  "name": "HanziMaster 汉字大师 v5.3.7",
+  "version": "5.3.7",
+  "description": "v5.3.7: 新增根目录 PROMPT.md 项目接力执行指令（适配任务归档、版本同步、临时目录与验收门禁），并纳入根目录白名单。",
   "keywords": [
     "Chinese characters",
     "Hanzi",

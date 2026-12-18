@@ -1,4 +1,4 @@
-// scripts/check-root-clean.mjs v5.3.6
+// scripts/check-root-clean.mjs v5.3.7
 // 根目录清洁度门禁：禁止临时脚本 / 一次性产物散落仓库根目录。
 // 固定子目录：tmp/（会话临时）、cache/（可再生缓存）、log/（日志）、reports/（正式产物），
 // 目录名统一来自 scripts/temp-paths.mjs 并 gitignore；.next/ 是 Next/Vercel 框架自有产物例外。
@@ -26,7 +26,7 @@ const ALLOWED_FILES = new Set([
   'edgeone.json', 'eslint.config.js', 'HanziMaster.code-workspace', 'LICENSE',
   'metadata.json', 'next-env.d.ts', 'next.config.mjs', 'NOTICE', 'package.json',
   'playwright.config.ts', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'postcss.config.js',
-  'README.md', 'README_EN.md', 'sentry.edge.config.ts', 'sentry.server.config.ts',
+  'PROMPT.md', 'README.md', 'README_EN.md', 'sentry.edge.config.ts', 'sentry.server.config.ts',
   'tsconfig.json', 'vercel.json', 'vitest.config.ts', 'vitest.setup.ts',
 ]);
 

@@ -1,5 +1,19 @@
 ﻿# Changelog
 
+## [5.3.7] - 新增项目接力执行指令 PROMPT.md
+
+### Added
+
+- 根目录新增 `PROMPT.md`：以通用接力执行指令为底稿，适配本项目规则——`docs/tasks.md` 单一任务源 + 完成后移入 `docs/tasks-done.md`（不保留已完成项/进度日志，不新建 `docs/STATE.md`）、版本全链路同步、四类受管临时目录与根目录清洁度门禁、源码 ≤200 行、i18n 11 语言、决策弹窗等待与写操作确认、本机 Vitest/Next 代理注意事项，以及分级验收命令。
+
+### Changed
+
+- `scripts/check-root-clean.mjs` 白名单纳入 `PROMPT.md`；`package.json` / `metadata.json` / `README*` 版本同步至 v5.3.7。
+
+### Verification
+
+- `node scripts/check-root-clean.mjs`、`node scripts/check-line-count.mjs`、`node scripts/sync-version.mjs --check`、`node scripts/check-doc-links.mjs` 实跑通过（详见本轮输出）。
+
 ## [5.3.6] - 临时文件管理规范收口
 
 ### Changed
