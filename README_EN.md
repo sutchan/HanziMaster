@@ -1,4 +1,4 @@
-﻿# HanziMaster 汉字大师 v5.3.5
+﻿# HanziMaster 汉字大师 v5.3.6
 
 [English](README_EN.md) | [简体中文](README.md)
 
@@ -132,7 +132,7 @@ prototype/                   # 11 HTML / 12 CSS / 13 JS / 5 md (all source files
 docs/                        # 23 Markdown specs + openapi.yaml (entry: docs/index.md)
 scripts/                     # 18 Node tool scripts (see docs/03-development.md §3)
 tmp/                         # Session scratch files (gitignored, clear after use)
-cache/                       # Regenerable caches: TS incremental / Vitest cache and coverage (gitignored)
+cache/                       # Regenerable caches: TS incremental / Vitest cache & coverage / Playwright artifacts (gitignored)
 log/                         # Runtime logs: test output, etc. (gitignored)
 reports/                     # Formal verification artifacts (gitignored)
 .github/workflows/           # ci.yml (quality / coverage / e2e jobs, incl. OpenAPI and doc-link gates)
@@ -208,4 +208,4 @@ Character data, pinyin, examples, stroke-order animations and structure hints ar
 
 Released under the [MIT License](LICENSE); third-party dependency licenses are listed in [NOTICE](NOTICE). Contribution and security guidelines: [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md), [SECURITY.md](.github/SECURITY.md), [SUPPORT.md](.github/SUPPORT.md), [PR template](.github/PULL_REQUEST_TEMPLATE.md).
 
-© 2026 HanziMaster 汉字大师 v5.3.5
+© 2026 HanziMaster 汉字大师 v5.3.6

@@ -1,7 +1,7 @@
 {
-  "name": "HanziMaster 汉字大师 v5.3.5",
-  "version": "5.3.5",
-  "description": "v5.3.5: 修正本机 Vitest 验证口径——定位 Git Bash 小写盘符导致 Vitest 5 模块重复加载，改用 PowerShell 以锁定版本实跑 62 文件 / 298 用例全绿，并同步任务台账。",
+  "name": "HanziMaster 汉字大师 v5.3.6",
+  "version": "5.3.6",
+  "description": "v5.3.6: 统一临时文件管理——Playwright 产物迁入 cache/playwright/，路径统一来自 scripts/temp-paths.mjs，根目录门禁收紧并迁移遗留临时产物。",
   "keywords": [
     "Chinese characters",
     "Hanzi",

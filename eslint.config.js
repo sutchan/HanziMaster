@@ -1,3 +1,4 @@
+// eslint.config.js v5.3.6
 import nextPlugin from "@next/eslint-plugin-next";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import { MANAGED_DIR_GLOBS } from "./scripts/temp-paths.mjs";

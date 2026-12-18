@@ -1,6 +1,6 @@
 # 编码规范
 
-> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.6（与项目版本同步，权威版本见 `package.json`）
 
 本文是项目**编码风格、命名约定、目录组织与质量门禁的唯一权威**。提交信息、分支与代码审查见 [git-workflow.md](git-workflow.md)，环境与命令见 [03-development.md](03-development.md)。其他文档只做摘要与链接，不得另立一套规则。
 
@@ -75,7 +75,7 @@ HanziMaster/
 ├── scripts/                     # 可复用工具脚本（run-tests / check-line-count）
 ├── docs/                        # 规范文档
 ├── tmp/                         # 会话级临时文件（gitignore，用完即清）
-├── cache/                       # 可再生缓存：TS 增量信息、Vitest/Vite 缓存与覆盖率（gitignore）
+├── cache/                       # 可再生缓存：TS 增量信息、Vitest/Vite 缓存、覆盖率与 Playwright 产物（gitignore）
 ├── log/                         # 运行日志：测试输出等（gitignore）
 └── reports/                     # 正式核验产物：门禁报告、Release 说明（gitignore，不提交）
 ```
@@ -98,15 +98,15 @@ HanziMaster/
 | 目录 | 适用范围 | 创建 / 清理策略 |
 |------|---------|----------------|
 | `tmp/` | 一次性脚本、探针、调试中间产物 | `scripts/temp-paths.mjs` 按需创建；会话结束执行 `pnpm clean:tmp` 清空；内容可随时丢弃 |
-| `cache/` | 可再生缓存：TS 增量信息、Vitest/Vite 缓存、覆盖率 HTML | 脚本 / 工具自动创建；`pnpm clean:cache` 可安全清空，下次运行自动重建 |
+| `cache/` | 可再生缓存：TS 增量信息、Vitest/Vite 缓存、覆盖率 HTML、Playwright 失败 trace/截图与 HTML 报告 | 脚本 / 工具自动创建；`pnpm clean:cache` 可安全清空，下次运行自动重建 |
 | `log/` | 运行过程日志：`test-out.log` 等 | `scripts/run-tests.mjs` 等自动创建；`pnpm clean:log` 清理，历史日志不入库 |
 | `reports/` | 门禁与发布产物：`root-clean.txt`、`line-count.txt`、`release-notes.md` 等 | 脚本写入前创建；每轮覆盖，可按需 `pnpm clean:all` 统一清理 |
 
-四类目录均由 `scripts/temp-paths.mjs` 定义绝对路径、由 `scripts/clean-temp.mjs` 在受管路径白名单内清理（`--dry-run` 预览、`--cache` / `--log` / `--reports` 单项清理、`--all` 清空），均已被 `.gitignore` 且被 ESLint / Prettier / TypeScript / Vitest 忽略。`.next/` 是 Next/Vercel/EdgeOne 预设要求的框架自有构建目录，作为**唯一例外**由 `next.config.mjs` 的 `distDir` 显式声明；本地并行验证可用 `NEXT_DIST_DIR` 指向其它固定子目录，但不得散落仓库根。
+四类目录均由 `scripts/temp-paths.mjs` 定义绝对路径与目录名（`MANAGED_DIR_NAMES` / `MANAGED_DIR_GLOBS` / `toRootRelative`），ESLint、Vitest、Playwright 配置统一从该模块导入，不在多处硬编码；`scripts/clean-temp.mjs` 仅在受管路径白名单内清理（`--dry-run` 预览、`--cache` / `--log` / `--reports` 单项清理、`--all` 清空）。均已被 `.gitignore` 且被 ESLint / Prettier / TypeScript / Vitest 忽略。`pnpm dev` / `build` / `test` / `typecheck` / `test:e2e` 会先执行 `node scripts/temp-paths.mjs` 自动创建受管目录。Playwright 的 `outputDir` 与 HTML 报告输出固定为 `cache/playwright/results/` 与 `cache/playwright/report/`，仓库根不再产生 `test-results/`、`playwright-report/` 或 `.playwright-cli/`。`.next/` 是 Next/Vercel/EdgeOne 预设要求的框架自有构建目录，作为**唯一例外**由 `next.config.mjs` 的 `distDir` 显式声明；本地并行验证可用 `NEXT_DIST_DIR` 指向其它固定子目录，但不得散落仓库根。
 
 禁止：在仓库根新增一次性脚本或产物文件；把临时文件写进 `src/` / `docs/` 等业务目录；把跨页面组件塞进页面目录；把纯函数与 UI 混写在同一文件。
 
-> 根目录清洁度由 `pnpm check:root`（`scripts/check-root-clean.mjs`，白名单制）强制：仅放行 `tmp/` / `cache/` / `log/` / `reports/` 四类受管子目录及 `.next/` 框架例外，其余条目须为工具链 / 平台约定的根文件；`tsconfig.tsbuildinfo` 已从白名单移除并改投 `cache/`。CI 首步即执行该门禁。
+> 根目录清洁度由 `pnpm check:root`（`scripts/check-root-clean.mjs`，白名单制）强制：仅放行 `tmp/` / `cache/` / `log/` / `reports/` 四类受管子目录（目录名取自 `temp-paths.mjs`）及 `.next/` 框架例外，其余条目须为工具链 / 平台约定的根文件；`tsconfig.tsbuildinfo` 已从白名单移除并改投 `cache/`。CI 首步即执行该门禁。
 
 ## 5. 命名约定
 

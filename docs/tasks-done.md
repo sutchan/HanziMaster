@@ -1,7 +1,13 @@
 # 已完成任务归档 · Tasks Done
 
-> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
-> 最近归档：**2026-11-29 — 文档全面同步与发布层版本校准（v5.3.4）**
+> 文档版本：v5.3.6（与项目版本同步，权威版本见 `package.json`）
+> 最近归档：**2026-12-18 — 临时文件管理规范收口：Playwright 产物迁入受管目录、路径单一来源与根目录旧产物迁移（v5.3.6）**
+
+## 2026-12-18 临时文件管理规范收口批次 · v5.3.6
+
+| ID | 任务 | 分类 | 完成版本 | 实现要点 / 验收证据 |
+|----|------|------|---------|---------------------|
+| INFRA-TMP-01 | 统一临时文件管理：消除根目录产物与路径硬编码 | 工程/配置 | v5.3.6 | 保留既有四类受管目录 `tmp/`、`cache/`、`log/`、`reports/`；`scripts/temp-paths.mjs` 新增 `PLAYWRIGHT_RESULTS_DIR`（`cache/playwright/results/`）、`PLAYWRIGHT_REPORT_DIR`（`cache/playwright/report/`）、`MANAGED_DIR_NAMES` / `MANAGED_DIR_GLOBS` / `toRootRelative`，并由 `ensureManagedDirs()` 自动创建；ESLint / Vitest / Playwright 配置改为从该模块导入；`pnpm dev` / `build` / `test` / `typecheck` / `test:e2e` 前置自动建目录；`check-root-clean` 白名单不再放行 `test-results/`、`playwright-report/`、`.playwright-cli/`；CI 上传路径改为 `cache/playwright/report/`；已迁移根目录 `.playwright-cli/` 与 `test-results/` 旧产物至 `tmp/playwright-cli/`、`tmp/playwright-test-results/`。 |
 
 ## 2026-11-29 体积门禁口径修复批次 · v5.3.2
 

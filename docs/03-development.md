@@ -1,6 +1,6 @@
 # 开发指南
 
-> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.6（与项目版本同步，权威版本见 `package.json`）
 
 本文负责**开发环境、命令表与日常流程**。编码风格、命名、目录组织、设计 token、i18n、版本号与质量门禁的唯一权威是 [coding-standards.md](coding-standards.md)；提交、分支与审查见 [git-workflow.md](git-workflow.md)。
 
@@ -71,7 +71,7 @@ pnpm start
 
 类型检查用 `pnpm typecheck`（`tsconfig.json` 已设 `noEmit: true`，增量信息写 `cache/tsconfig.tsbuildinfo`）。临时目录清理：`pnpm clean:tmp`（默认）、`pnpm clean:cache`、`pnpm clean:log`、`pnpm clean:all`；可加 `--dry-run` 预览。
 
-**临时文件目录（v5.2.55 起）**：一次性调试脚本、探针与中间产物写 `tmp/`（会话结束用 `pnpm clean:tmp` 清空）；可再生缓存写 `cache/`（含 TS 增量信息、Vitest/Vite 缓存与覆盖率）；运行日志写 `log/`；可复用工具脚本的正式核验产物写 `reports/`。四类目录路径由 `scripts/temp-paths.mjs` 统一定义、自动创建并 gitignore，也被 ESLint / Prettier / TypeScript / Vitest 忽略。仓库根禁止产生临时文件，`pnpm check:root` 会拦截；`.next/` 仅是 Next/Vercel 框架自有构建目录例外，由 `next.config.mjs` 的 `distDir` 显式声明。清理命令见 `pnpm clean:tmp` / `clean:cache` / `clean:log` / `clean:all`。
+**临时文件目录（v5.2.55 起，v5.3.6 统一来源）**：一次性调试脚本、探针与中间产物写 `tmp/`（会话结束用 `pnpm clean:tmp` 清空）；可再生缓存写 `cache/`（含 TS 增量信息、Vitest/Vite 缓存、覆盖率以及 Playwright 的 `cache/playwright/results/`、`cache/playwright/report/`）；运行日志写 `log/`；可复用工具脚本的正式核验产物写 `reports/`。四类目录路径与目录名由 `scripts/temp-paths.mjs` 统一定义、自动创建并 gitignore，ESLint / Vitest / Playwright 配置均从该模块导入，也被 TypeScript 忽略。`pnpm dev` / `build` / `test` / `typecheck` / `test:e2e` 会先自动创建受管目录。仓库根禁止产生临时文件，`pnpm check:root` 会拦截（已不再放行 `test-results/`、`playwright-report/`、`.playwright-cli/`）；`.next/` 仅是 Next/Vercel 框架自有构建目录例外，由 `next.config.mjs` 的 `distDir` 显式声明。清理命令见 `pnpm clean:tmp` / `clean:cache` / `clean:log` / `clean:all`。
 
 ## 4. 版本与 build 注入链路
 

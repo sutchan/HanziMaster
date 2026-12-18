@@ -1,4 +1,4 @@
-﻿# HanziMaster 汉字大师 v5.3.5
+﻿# HanziMaster 汉字大师 v5.3.6
 
 [English](README_EN.md) | [简体中文](README.md)
 
@@ -132,7 +132,7 @@ prototype/                   # 11 HTML / 12 CSS / 13 JS / 5 md（源码均 ≤20
 docs/                        # 规范文档 23 篇 md + openapi.yaml（入口 docs/index.md）
 scripts/                     # 18 个 Node 工具脚本（见 docs/03-development.md §3）
 tmp/                         # 会话临时文件（gitignore，用完即清）
-cache/                       # 可再生缓存：TS 增量 / Vitest 缓存与覆盖率（gitignore）
+cache/                       # 可再生缓存：TS 增量 / Vitest 缓存与覆盖率 / Playwright 产物（gitignore）
 log/                         # 运行日志：测试输出等（gitignore）
 reports/                     # 正式核验产物（gitignore，不提交）
 .github/workflows/           # ci.yml（quality / coverage / e2e 三 job，含 OpenAPI、文档链接门禁）
@@ -208,4 +208,4 @@ reports/                     # 正式核验产物（gitignore，不提交）
 
 本项目按 [MIT 许可证](LICENSE) 发布；第三方依赖许可见 [NOTICE](NOTICE)。贡献与安全报告流程见 [CONTRIBUTING.md](CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)、[SECURITY.md](.github/SECURITY.md)、[SUPPORT.md](.github/SUPPORT.md) 与 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)。
 
-© 2026 HanziMaster 汉字大师 v5.3.5
+© 2026 HanziMaster 汉字大师 v5.3.6

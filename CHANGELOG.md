@@ -1,5 +1,23 @@
 ﻿# Changelog
 
+## [5.3.6] - 临时文件管理规范收口
+
+### Changed
+
+- **临时文件路径单一来源**：`scripts/temp-paths.mjs` 新增 `PLAYWRIGHT_RESULTS_DIR`（`cache/playwright/results/`）、`PLAYWRIGHT_REPORT_DIR`（`cache/playwright/report/`）与 `MANAGED_DIR_NAMES` / `MANAGED_DIR_GLOBS` / `toRootRelative`，`ensureManagedDirs()` 自动创建受管目录及其 Playwright 子目录；ESLint、Vitest、Playwright 配置统一从该模块导入目录路径，不再各自硬编码。
+- **Playwright 产物迁入受管目录**：`playwright.config.ts` 的 `outputDir` 改为 `cache/playwright/results/`、CI HTML 报告输出改为 `cache/playwright/report/`；`.github/workflows/ci.yml` 上传路径同步；`pnpm dev` / `build` / `test` / `typecheck` / `test:e2e` / `e2e` 启动前自动创建受管目录。
+- **根目录门禁收紧**：`scripts/check-root-clean.mjs` 白名单不再放行 `test-results/`、`playwright-report/`、`.playwright-cli/`，目录名改为引用 `temp-paths.mjs`。
+- **旧产物迁移**：根目录 `.playwright-cli/` 与 `test-results/` 的遗留临时文件迁至 `tmp/playwright-cli/`、`tmp/playwright-test-results/`，仓库根保持仅含白名单条目。
+
+### Docs
+
+- `docs/coding-standards.md`、`docs/03-development.md`、`docs/06-testing.md`、`docs/AGENTS.md`、README / README_EN 同步临时目录规范与 Playwright 产物位置说明；`docs/tasks-done.md` 归档本批次（INFRA-TMP-01）。
+
+### Verification
+
+- 实跑通过：`node scripts/temp-paths.mjs`（自动创建受管目录及 Playwright 子目录）、`node scripts/check-root-clean.mjs`（`root clean`）、`node scripts/check-line-count.mjs`（`all <= 200`）、`node scripts/check-doc-links.mjs`（26 文件 / 319 链接 / 0 断链）、`node scripts/sync-version.mjs --check`（`v5.3.6 in sync`）、`node scripts/clean-temp.mjs --dry-run`。
+- 本机 `node_modules` 未安装，TypeScript（`pnpm typecheck`）与 ESLint（`pnpm lint`）待在安装依赖环境或 CI 复核。
+
 ## [5.3.5] - 修正本机 Vitest 验证口径
 
 ### Fixed

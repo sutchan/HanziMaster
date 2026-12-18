@@ -1,6 +1,6 @@
 # 测试规范
 
-> 文档版本：v5.3.4（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.6（与项目版本同步，权威版本见 `package.json`）
 
 本文描述项目**当前真实**的测试基础设施与编写规范。质量门禁的定义与完整命令表见 [coding-standards.md](coding-standards.md) §11；未完成的测试改进任务见 [tasks.md](tasks.md)。
 
@@ -120,7 +120,7 @@ E2E 已接入，配置在 `playwright.config.ts`，测试在 `e2e/`：
 | webServer | CI 用 `pnpm start --port <port>`（已构建产物）；本地用 `next dev`；本地默认复用已有服务 | CI 由 `pnpm build` 先产出构建结果 |
 | 重试 / 产物 | CI 中 retries 1、trace on-first-retry、失败截图 | 本地 retries 0 |
 
-> E2E 运行前需安装浏览器：`pnpm exec playwright install --with-deps chromium`（CI 的 `e2e` job 内置此步骤：安装 Chromium → `pnpm build` → `pnpm test:e2e`，并上传 `playwright-report/`）。E2E 不计入覆盖率统计口径；`pnpm format` 不覆盖 `e2e/**`。
+> E2E 运行前需安装浏览器：`pnpm exec playwright install --with-deps chromium`（CI 的 `e2e` job 内置此步骤：安装 Chromium → `pnpm build` → `pnpm test:e2e`，并上传 `cache/playwright/report/`）。Playwright 失败 trace / 截图写 `cache/playwright/results/`、HTML 报告写 `cache/playwright/report/`（路径统一来自 `scripts/temp-paths.mjs`，随 `pnpm clean:cache` 清理），仓库根不生成 `test-results/` 或 `playwright-report/`。E2E 不计入覆盖率统计口径；`pnpm format` 不覆盖 `e2e/**`。
 
 ## 7. 覆盖要求（阈值已生效）
 
