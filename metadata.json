@@ -1,7 +1,7 @@
 {
-  "name": "HanziMaster 汉字大师 v5.3.7",
-  "version": "5.3.7",
-  "description": "v5.3.7: 新增根目录 PROMPT.md 项目接力执行指令（适配任务归档、版本同步、临时目录与验收门禁），并纳入根目录白名单。",
+  "name": "HanziMaster 汉字大师 v5.3.8",
+  "version": "5.3.8",
+  "description": "v5.3.8: 修复 CI 基线三项失败——依赖安全 override 升级并更新锁文件、补充函数覆盖率单测、CI E2E 启动注入 NEXT_PUBLIC_SITE_URL。",
   "keywords": [
     "Chinese characters",
     "Hanzi",

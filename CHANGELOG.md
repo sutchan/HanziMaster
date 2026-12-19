@@ -1,5 +1,23 @@
 ﻿# Changelog
 
+## [5.3.8] - 修复 CI 基线三项失败
+
+### Fixed
+
+- **生产依赖安全审计**：CI run `50454947576` 的 `pnpm security:audit` 报 `cross-spawn@7.0.6`、`vite@7.3.7`、`minimatch@11.0.5` 高危/严重漏洞；`pnpm-workspace.yaml` overrides 升级 `vite` 至 `^7.3.8`，新增 `cross-spawn: ^7.1.1` 与 `'minimatch@11': ^11.0.7`，`pnpm-lock.yaml` 解析为 cross-spawn 7.1.2 / minimatch 11.0.18 / vite 7.3.8。
+- **coverage job 阈值失败**：函数覆盖率 79.7%（216/271）低于 80% 阈值；新增 `src/lib/__tests__/error-reporting.test.ts` 与 `src/lib/__tests__/stroke-order-loader.test.ts`，覆盖错误上报与笔顺懒加载模块的函数。
+- **e2e job 无法启动**：`pnpm start` 以生产模式启动时缺少 `NEXT_PUBLIC_SITE_URL`，被 `next.config.mjs` 拒绝；`.github/workflows/ci.yml` 的 Run accessibility E2E 步骤补入与构建步骤一致的 `NEXT_PUBLIC_SITE_URL` 环境变量。
+
+### Docs
+
+- 新增 `docs/STATE.md` 轮次交接状态文件并同步 `PROMPT.md` 约定；`docs/tasks.md` 更新当前状态，`docs/tasks-done.md` 归档 INFRA-CI-01。
+
+### Verification
+
+- 本地实跑：`node scripts/check-root-clean.mjs`（`root clean`）、`check-line-count`（`all <= 200`）、`sync-version --check`（`v5.3.8 in sync`）、`check-doc-links`（27 文件 / 322 链接 / 0 断链）、`check-csp-consistency`、`i18n-lint`、OpenAPI lint 通过。
+- 本地实跑：`eslint .` 退出码 0、`tsc --noEmit` 退出码 0；`pnpm audit --prod --audit-level=high` 退出码 0（仅余 2 moderate）；新增 2 个测试文件 5/5 通过，完整覆盖率 64 文件 / 303 用例通过（lines 88.7% / statements 84.61% / functions 81.18% / branches 75.93%）。
+- 新提交推送后的 GitHub Actions CI run 结果待回填（前次 run `50454947576` 为本轮修复依据）。
+
 ## [5.3.7] - 新增项目接力执行指令 PROMPT.md
 
 ### Added

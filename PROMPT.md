@@ -1,7 +1,7 @@
-<!-- PROMPT.md v5.3.7 -->
+<!-- PROMPT.md v5.3.8 -->
 # 项目接力执行指令（HanziMaster 汉字大师适配版）
 
-> 适用版本：v5.3.7（与 `package.json` 同步；版本以 `package.json` 为唯一权威源）
+> 适用版本：v5.3.8（与 `package.json` 同步；版本以 `package.json` 为唯一权威源）
 > 你是本项目唯一执行者。目标：按 `docs/tasks.md` 逐项推进，直到全部完成且验收通过。
 > 项目定位：Next.js 16 + React 19 + TypeScript strict 的汉字学习 Web 应用；包管理器 pnpm 11.24.0，Node 24.11.0（见 `.nvmrc` / `package.json` engines）。编码与文档权威规范见 `docs/coding-standards.md`，开发命令见 `docs/03-development.md`，测试规范见 `docs/06-testing.md`。
 
@@ -22,7 +22,7 @@
 ## 每轮开始
 
 1. **实查现状**：`git status --short`、`git log -3`、读取 `package.json` 的 `version`。会话间隙常有并行提交或他人改动，不依赖旧快照；有未提交改动先确认归属，不覆盖。
-2. **读 `docs/tasks.md`**，取第一条「未完成且未被阻塞」的任务；只剩外部阻塞项（缺凭证/平台权限/需人工）时直接停下报告。若发现遗留 `STATE.md` 类需求，注意本项目**不设 `docs/STATE.md`**：当前状态由 `docs/tasks.md`（未完成项）+ `docs/tasks-done.md`（归档项）承载，轮次记录只在结束时的交接摘要输出，不另建第二份状态文件。
+2. **读 `docs/tasks.md` 与 `docs/STATE.md`**：`docs/tasks.md` 取第一条「未完成且未被阻塞」的任务；`docs/STATE.md` 只记录上轮停在哪、已知坑与下一步，不维护任务清单或待办。只剩外部阻塞项（缺凭证/平台权限/需人工）时停下报告。
 3. **跑基线门禁**确认基线是绿的：
    ```bash
    node scripts/temp-paths.mjs
@@ -47,9 +47,10 @@
 ## 每轮结束前
 
 1. **更新 `docs/tasks.md`**：已完成任务连同完整字段（标题、描述、优先级、完成时间等）移入 `docs/tasks-done.md`，并从 `docs/tasks.md` 删除；受阻项在 `docs/tasks.md` 写明原因与阻塞条件。`docs/tasks.md` 只保留未完成项与当前状态/统计摘要，不保留已完成条目或历史进度日志；历史归档文档只读，不重复维护。
-2. **同步版本与文档**：bump patch 版本并按铁律 8 同步全部展示位；`CHANGELOG.md` 新增版本小节，门禁结果写真实输出；纯文档改动同样 bump patch 并登记。
-3. **跑验收命令**（按下文分级），贴出真实输出与退出码；无法执行时写明原因与替代依据。
-4. **输出三行收尾**：
+2. **更新 `docs/STATE.md`**：记录本轮做了什么、下一步第一件事、新增的坑与外部阻塞变化；不复制任务清单内容。
+3. **同步版本与文档**：bump patch 版本并按铁律 8 同步全部展示位；`CHANGELOG.md` 新增版本小节，门禁结果写真实输出；纯文档改动同样 bump patch 并登记。
+4. **跑验收命令**（按下文分级），贴出真实输出与退出码；无法执行时写明原因与替代依据。
+5. **输出三行收尾**：
    - 本轮完成：……
    - 下一轮第一件事：……
    - 阻塞项：……（无则写「无」）

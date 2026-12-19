@@ -1,7 +1,13 @@
 # 已完成任务归档 · Tasks Done
 
-> 文档版本：v5.3.7（与项目版本同步，权威版本见 `package.json`）
-> 最近归档：**2026-12-19 — 新增项目接力执行指令 `PROMPT.md` 并适配项目规范（v5.3.7）**
+> 文档版本：v5.3.8（与项目版本同步，权威版本见 `package.json`）
+> 最近归档：**2026-12-19 — CI 基线三项修复（安全审计、函数覆盖率、E2E 启动环境变量）（v5.3.8）**
+
+## 2026-12-19 CI 基线修复批次 · v5.3.8
+
+| ID | 任务 | 分类 | 完成版本 | 实现要点 / 验收证据 |
+|----|------|------|---------|---------------------|
+| INFRA-CI-01 | 修复 CI run `50454947576` 暴露的三项基线失败 | CI/依赖/测试 | v5.3.8 | ① `pnpm security:audit` 报 cross-spawn / vite / minimatch 高危漏洞：`pnpm-workspace.yaml` overrides 升级 vite 至 `^7.3.8`，新增 cross-spawn `^7.1.1` 与 minimatch@11 `^11.0.7`，`pnpm-lock.yaml` 解析为 cross-spawn 7.1.2 / minimatch 11.0.18 / vite 7.3.8；② coverage job 函数覆盖率 79.7%（216/271）< 80%：新增 `error-reporting.test.ts` 与 `stroke-order-loader.test.ts`，本地 64 文件 / 303 用例通过、functions 81.18% / lines 88.7% / statements 84.61% / branches 75.93%；③ E2E job 的 `pnpm start` 因生产模式缺 `NEXT_PUBLIC_SITE_URL` 被 `next.config.mjs` 拒绝启动：`ci.yml` 的 Run accessibility E2E 步骤注入同名 env（与 build 步骤一致）。本地 `eslint`、`tsc --noEmit`、`pnpm audit --prod --audit-level=high` 均退出码 0。新 CI run 结果待推送后回填。 |
 
 ## 2026-12-19 项目接力指令落地批次 · v5.3.7
 
