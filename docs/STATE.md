@@ -1,6 +1,6 @@
 # 项目交接状态 · STATE
 
-> 文档版本：v5.3.8（与项目版本同步，权威版本见 `package.json`）
+> 文档版本：v5.3.9（与项目版本同步，权威版本见 `package.json`）
 > 最后更新：2026-12-19（UTC+8）
 
 本文件只记录轮次交接：本轮做了什么、下一步是什么、已知坑。任务唯一来源仍是 [tasks.md](tasks.md)，完成项归档见 [tasks-done.md](tasks-done.md)，不得在此维护任务清单或待办。
@@ -21,10 +21,15 @@
 - 基础门禁全部通过：`check-root-clean`、`check-line-count`、`sync-version --check`、`check-doc-links`（27 文件 / 322 链接）、`check-csp-consistency`、`i18n-lint`、OpenAPI lint。
 - 未运行本地生产构建 / E2E（本轮改动仅依赖 override、测试与 CI 配置）；验证以新提交触发的 CI run 为准。
 
+## 本轮做了什么（v5.3.9）
+
+- 提交 `f4f0a4a` 已推送并触发 CI run `50461904098`：三个 job（`Accessibility E2E`、`Lint / Types / Tests / Build`、`Coverage thresholds`）全部 `success`。
+- E2E 日志 `10 passed (8.2s)`，`playwright-report` artifact 从 `cache/playwright/report/` 上传；`OPT-09` 验收满足并已移入 `docs/tasks-done.md`。
+- 本地生产构建 / 本地 E2E 未重跑（前次 v5.3.0 本地证据保留在 tasks-done）；本轮非应用代码改动。
+
 ## 下一步
 
-- 等待新提交触发的最新 CI run 结果并回填 `docs/tasks-done.md` / `docs/tasks.md` 证据；若 `OPT-09` 的 e2e job 全绿并按验收确认 10 条用例报告，则归档 `OPT-09`。
-- 其余未完成任务仍待外部：`P0-32`（Vercel Secrets/部署权限）、`OPT-03`（共享限流存储选型与凭据）、`P2-21`（母语者人工审校）。
+- `docs/tasks.md` 剩余 3 项均待外部：`P0-32`（Vercel Secrets/部署权限）、`OPT-03`（共享限流存储选型与凭据）、`P2-21`（母语者人工审校）；下一轮无未阻塞任务时先停下向用户确认推进方向。
 
 ## 已知坑
 

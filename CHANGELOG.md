@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## [5.3.9] - CI 全绿并归档 OPT-09
+
+### Changed
+
+- 推送 `f4f0a4a` 后的 GitHub Actions CI run `50461904098` 三个 job 全部成功；e2e job 日志 `10 passed (8.2s)`，`playwright-report` artifact 从 `cache/playwright/report/` 上传；E2E / a11y 门禁 CI 实跑任务 `OPT-09` 验收通过并归档到 `docs/tasks-done.md`。
+
+### Docs
+
+- `docs/tasks.md` 移除已完成的 `OPT-09`（剩余未完成 3 项）；`docs/STATE.md`、`docs/tasks-done.md` 回填 CI run 证据；`CHANGELOG.md [5.3.8]` 验证段更新为新 CI run 全绿。
+
 ## [5.3.8] - 修复 CI 基线三项失败
 
 ### Fixed
@@ -16,7 +26,7 @@
 
 - 本地实跑：`node scripts/check-root-clean.mjs`（`root clean`）、`check-line-count`（`all <= 200`）、`sync-version --check`（`v5.3.8 in sync`）、`check-doc-links`（27 文件 / 322 链接 / 0 断链）、`check-csp-consistency`、`i18n-lint`、OpenAPI lint 通过。
 - 本地实跑：`eslint .` 退出码 0、`tsc --noEmit` 退出码 0；`pnpm audit --prod --audit-level=high` 退出码 0（仅余 2 moderate）；新增 2 个测试文件 5/5 通过，完整覆盖率 64 文件 / 303 用例通过（lines 88.7% / statements 84.61% / functions 81.18% / branches 75.93%）。
-- 新提交推送后的 GitHub Actions CI run 结果待回填（前次 run `50454947576` 为本轮修复依据）。
+- 推送后的 GitHub Actions CI run `50461904098`（`f4f0a4a`）三个 job 全部成功；e2e `10 passed (8.2s)`、coverage 阈值通过、quality 全流程通过。
 
 ## [5.3.7] - 新增项目接力执行指令 PROMPT.md
 

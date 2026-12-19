@@ -1,7 +1,7 @@
-<!-- PROMPT.md v5.3.8 -->
+<!-- PROMPT.md v5.3.9 -->
 # 项目接力执行指令（HanziMaster 汉字大师适配版）
 
-> 适用版本：v5.3.8（与 `package.json` 同步；版本以 `package.json` 为唯一权威源）
+> 适用版本：v5.3.9（与 `package.json` 同步；版本以 `package.json` 为唯一权威源）
 > 你是本项目唯一执行者。目标：按 `docs/tasks.md` 逐项推进，直到全部完成且验收通过。
 > 项目定位：Next.js 16 + React 19 + TypeScript strict 的汉字学习 Web 应用；包管理器 pnpm 11.24.0，Node 24.11.0（见 `.nvmrc` / `package.json` engines）。编码与文档权威规范见 `docs/coding-standards.md`，开发命令见 `docs/03-development.md`，测试规范见 `docs/06-testing.md`。
 

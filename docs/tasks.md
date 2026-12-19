@@ -1,7 +1,7 @@
 # 任务清单 · Task Backlog
 
-> 文档版本：v5.3.8（与项目版本同步，权威版本见 `package.json`）
-> 最后更新：**2026-12-19 — CI 基线三项修复（安全审计 override、函数覆盖率测试、E2E 启动环境变量），等待新 CI run 复核**
+> 文档版本：v5.3.9（与项目版本同步，权威版本见 `package.json`）
+> 最后更新：**2026-12-19 — CI run `50461904098` 三 job 全绿并归档 OPT-09**
 > 本文件是**未完成任务 / 当前进度的单一来源**；已完成任务一律归档至 [tasks-done.md](tasks-done.md)，实现要点见 [CHANGELOG.md](../CHANGELOG.md)。
 
 ## 0. 说明与规则（单一来源）
@@ -12,23 +12,23 @@
 - 任务计数、测试数、版本号均为实算；历史快照只保留在 `tasks-done.md`，不在本文件维护第二套状态。
 - 外部动作（平台凭证、真实部署、母语者审校、CI 实跑）不得以「代码已实现」替代验收结果。
 
-### 0.1 当前清单概览（共 4 项未完成）
+### 0.1 当前清单概览（共 3 项未完成）
 
 | 优先级 | 未完成 | 说明 |
 |--------|--------|------|
 | **P0** | 2 | P0-32 生产复验（平台阻断）；OPT-03 分布式限流（外部存储） |
-| **P1** | 1 | OPT-09 本地生产构建 E2E 10/10 通过，CI 重跑待新提交触发 |
+| **P1** | 0 | OPT-09 已由 CI run `50461904098` 验收并归档 |
 | **P2** | 1 | P2-21 母语者人工审校（外部） |
 | **P3** | 0 | OPT-15 基线已采集并归档 |
-| **合计** | **4** | 已归档 **167** 项（唯一 ID 实算，排除历史快照附录） |
+| **合计** | **3** | 已归档 **170** 项（唯一 ID 实算，排除历史快照附录） |
 
-> 最近归档清单见 `tasks-done.md`「2026-12-19 CI 基线修复批次 · v5.3.8」与「2026-11-29 体积门禁口径修复批次 · v5.3.2」。
+> 最近归档清单见 `tasks-done.md`「2026-12-19 CI 全绿与 OPT-09 归档批次 · v5.3.9」「2026-12-19 CI 基线修复批次 · v5.3.8」与「2026-11-29 体积门禁口径修复批次 · v5.3.2」。
 
 ### 0.2 当前状态摘要（2026-12-19 UTC+8）
 
-- **未完成 4 项不变**：`P0-32`（Vercel Secrets / 生产域访问）、`OPT-03`（共享限流存储选型与凭据）、`OPT-09`（CI 实跑确认）、`P2-21`（母语者人工审校），均待外部条件。
-- **CI 基线三项修复（v5.3.8）**：`50454947576`（`da4c4f8`）三 job 失败已定位并本地修复——安全审计 overrides（vite `^7.3.8` / cross-spawn `^7.1.1` / minimatch@11 `^11.0.7`）、函数覆盖率补测、E2E 启动注入 `NEXT_PUBLIC_SITE_URL`；本地 64 文件 / 303 用例通过，函数覆盖率 81.18%，`pnpm audit --prod --audit-level=high` 退出码 0（仅余 2 moderate）。
-- **OPT-09**：代码与 CI 配置修复已落地，待新提交推送后的最新 CI run 复核 e2e job 与 10 条用例报告；本机生产构建 E2E 10/10 的历史证据保留在 [tasks-done.md](tasks-done.md)。
+- **未完成 3 项**：`P0-32`（Vercel Secrets / 生产域访问）、`OPT-03`（共享限流存储选型与凭据）、`P2-21`（母语者人工审校），均待外部条件。
+- **OPT-09 已归档**：新 CI run `50461904098`（`f4f0a4a`）三 job 全 success；e2e 日志 `10 passed (8.2s)`，`playwright-report` artifact 从 `cache/playwright/report/` 上传；首帧主题 / RTL / 同意撤回 / 测验复位断言随 10 条用例全部通过。
+- **CI 基线修复（v5.3.8）**：前次 run `50454947576`（`da4c4f8`）三 job 失败已修复——安全审计 overrides（vite `^7.3.8` / cross-spawn `^7.1.1` / minimatch@11 `^11.0.7`）、函数覆盖率补测、E2E 启动注入 `NEXT_PUBLIC_SITE_URL`；本地 64 文件 / 303 用例通过，函数覆盖率 81.18%，`pnpm audit --prod --audit-level=high` 退出码 0（仅余 2 moderate）。
 - **P0-32 / OPT-03 / P2-21**：状态不变，证据见下方任务正文。
 
 ## 1. 当前质量基线
@@ -41,12 +41,12 @@
 | 行数 | `node scripts/check-line-count.mjs` | ✅ `all <= 200` |
 | 根目录清洁度 | `node scripts/check-root-clean.mjs` | ✅ `root clean` |
 | i18n | `node scripts/i18n-lint.mjs` | ✅ 11 语言 / 11 扩展模块 / 175 键 |
-| 版本展示 | `node scripts/sync-version.mjs --check` | ✅ `v5.3.8 in sync` |
+| 版本展示 | `node scripts/sync-version.mjs --check` | ✅ `v5.3.9 in sync` |
 | 体积门禁 | `NEXT_DIST_DIR=tmp/next-ci-check5 node scripts/check-bundle-size.mjs` | ✅ JS gzip / 字体 raw：首屏 250.0 KB、字体 218.9 KB、总量 414.9 KB 达标 |
-| 文档相对链接 | `node scripts/check-doc-links.mjs` | ✅ 26 文件 / 319 链接 / 0 断链（本轮文档落盘后重跑） |
+| 文档相对链接 | `node scripts/check-doc-links.mjs` | ✅ 27 文件 / 0 断链 |
 | OpenAPI | `node node_modules/@redocly/cli/bin/cli.js lint --config docs/redocly.yaml docs/openapi.yaml` | ✅ valid，0 error / 0 warning |
 | 生产构建 | `NODE_USE_ENV_PROXY=1 NEXT_DIST_DIR=tmp/next-ci-check5 node node_modules/next/dist/bin/next build` | ✅ 13 路由成功，含 `/llms.txt` 静态页 |
-| E2E | `node node_modules/@playwright/test/cli.js test`（生产服务 + 系统 Chrome） | ✅ 本地 10/10 通过；CI 新 run 待确认 |
+| E2E | GitHub Actions run `50461904098` e2e job | ✅ `10 passed (8.2s)`，`playwright-report` artifact 上传成功 |
 | 性能基线 | `node scripts/measure-web-vitals.mjs` | ✅ 桌面达标；移动 LCP 未达标，已记录口径与原因 |
 
 > 本机 Git Bash 工作目录盘符为小写 `e:`，Vite/Vitest 规范化为大写 `E:` 时会加载两份 Vitest 模块并丢失 runner 状态；改用 PowerShell 直跑 `node node_modules/vitest/vitest.mjs run --reporter=dot` 已用 Vitest 5.1.1 实跑 64 文件 / 303 用例全绿（覆盖率阈值通过）。CI 使用 Node 24.11.0，仍以流水线重跑为准。
@@ -72,17 +72,7 @@
 - **涉及**：`src/lib/rate-limiter.ts`、`src/lib/cloud-sync-server.ts`
 - **依赖**：外部共享存储与凭证；未配置前不得标记完成。
 
-### 2.2 P1
-
-#### OPT-09 · E2E / a11y 门禁 CI 实跑 `质量/CI` `待外部（CI 重跑）`
-
-- **现状（2026-12-19 复核）**：`playwright.config.ts`、`e2e/a11y.spec.ts`（10 条用例）、`test:e2e` 与 CI job 均已落地；隔离生产构建 + 系统 Chrome 本地实跑 **10/10 通过**。GitHub run `50454947576`（commit `da4c4f8`）三个 job 均失败：quality 卡在 `security:audit` 生产依赖漏洞、coverage 函数覆盖率 79.7% < 80%、e2e 的 `pnpm start` 缺 `NEXT_PUBLIC_SITE_URL` 被 `next.config.mjs` 拒绝启动；三项基线已在 v5.3.8 本地修复并通过本地门禁，待新提交推送后的 CI run 确认 e2e job 与 10 条用例报告。
-- **目标**：CI 完成 `pnpm exec playwright install --with-deps chromium` 与修复后的 `pnpm build` 后执行 `pnpm test:e2e` 并全绿。
-- **验收**：CI e2e job 成功，报告含 10 条用例；首帧主题 / RTL / 同意撤回 / 测验复位断言全部通过。
-- **涉及**：`playwright.config.ts`、`e2e/`、`.github/workflows/ci.yml`、`scripts/check-bundle-size.mjs`
-- **依赖**：代码侧修复完成；需新提交推送后由 GitHub Actions 实跑确认（非本机可闭环）
-
-### 2.3 P2
+### 2.2 P2
 
 #### P2-21 · 译文母语者人工审校排期 `i18n/质量` `待外部`
 

@@ -1,7 +1,13 @@
 # 已完成任务归档 · Tasks Done
 
-> 文档版本：v5.3.8（与项目版本同步，权威版本见 `package.json`）
-> 最近归档：**2026-12-19 — CI 基线三项修复（安全审计、函数覆盖率、E2E 启动环境变量）（v5.3.8）**
+> 文档版本：v5.3.9（与项目版本同步，权威版本见 `package.json`）
+> 最近归档：**2026-12-19 — CI run `50461904098` 三 job 全绿，归档 OPT-09（E2E 10/10）（v5.3.9）**
+
+## 2026-12-19 CI 全绿与 OPT-09 归档批次 · v5.3.9
+
+| ID | 任务 | 分类 | 完成版本 | 实现要点 / 验收证据 |
+|----|------|------|---------|---------------------|
+| OPT-09 | E2E / a11y 门禁 CI 实跑 | 质量/CI | v5.3.9 | 推送 `f4f0a4a` 触发 GitHub Actions run `50461904098`：`Accessibility E2E`、`Lint / Types / Tests / Build`、`Coverage thresholds` 三 job 全部 `success`；e2e 日志 `Running 10 tests using 2 workers` / `10 passed (8.2s)`，`playwright-report` artifact（201158 bytes）从 `cache/playwright/report/` 上传成功；首帧主题 / RTL / 同意撤回 / 测验复位断言包含在 10 条用例中全部通过。 |
 
 ## 2026-12-19 CI 基线修复批次 · v5.3.8
 

@@ -1,7 +1,7 @@
 {
-  "name": "HanziMaster 汉字大师 v5.3.8",
-  "version": "5.3.8",
-  "description": "v5.3.8: 修复 CI 基线三项失败——依赖安全 override 升级并更新锁文件、补充函数覆盖率单测、CI E2E 启动注入 NEXT_PUBLIC_SITE_URL。",
+  "name": "HanziMaster 汉字大师 v5.3.9",
+  "version": "5.3.9",
+  "description": "v5.3.9: CI run 50461904098 三 job 全绿，E2E 10/10 通过，归档 OPT-09 并回填任务/状态文档。",
   "keywords": [
     "Chinese characters",
     "Hanzi",
